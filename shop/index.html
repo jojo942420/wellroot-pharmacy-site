@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop &amp; Pickup | Dek450 Pharmacy</title>
+  <meta name="description" content="Check product availability at Dek450 Pharmacy in Klagon or Tamale. Request branch pickup for eligible shop items.">
+  <link rel="canonical" href="https://dek450pharm.com/shop/">
+  <link rel="icon" href="../assets/brand/dek450-mortar-and-pestle.png" type="image/png">
+  <link rel="stylesheet" href="commerce.css">
+  <script type="module" src="shop.js"></script>
+</head>
+<body>
+  <header><nav class="wrap" aria-label="Main navigation">
+    <a class="brand" href="../"><img src="../assets/brand/dek450-mortar-and-pestle.png" width="36" height="36" alt="">Dek450 Pharmacy</a>
+    <a href="../#products">Product showcase</a><a href="./" aria-current="page">Shop &amp; pickup</a><a href="../pharmacy-locations.html">Branches</a>
+  </nav></header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="shop-title">
+      <h1 id="shop-title">Shop &amp; pickup</h1>
+      <p>Check product availability in Klagon or Tamale. Eligible shop items can be requested for branch pickup and paid for at the branch.</p>
+      <a href="tel:+233502113175">Call for medicine and prescription enquiries</a>
+    </section>
+    <div class="controls" aria-label="Filter products">
+      <label>Search products <input id="search" type="search" placeholder="Product name or category"></label>
+      <label>Category <select id="category"><option value="">All categories</option></select></label>
+      <label>Pickup branch <select id="branch"><option value="klagon">Klagon, Tema</option><option value="tamale">Tamale</option></select></label>
+    </div>
+    <div class="layout">
+      <section aria-label="Shop products">
+        <p id="result" role="status">Loading catalogue…</p>
+        <div class="grid" id="products"></div>
+        <noscript><p><a href="../products/index.html">Browse the product directory</a> or <a href="tel:+233502113175">call the pharmacy</a>.</p></noscript>
+      </section>
+      <aside class="basket panel" aria-labelledby="basket-title">
+        <h2 id="basket-title"><span aria-hidden="true">▤</span> Pickup basket</h2>
+        <p id="bag-status" role="status">Your basket is empty.</p>
+        <ul class="bag-list" id="bag"></ul>
+        <p class="price" id="total" hidden></p>
+        <a class="button" id="submit-request" rel="noreferrer" href="#" hidden>Continue to WhatsApp <span aria-hidden="true">↗</span></a>
+        <p class="secondary">The branch confirms price and stock before pickup. Bring your confirmed request when you visit.</p>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="wrap"><a href="../pharmacy-locations.html">Branch locations</a></div></footer>
+</body>
+</html>

@@ -59,6 +59,7 @@ def supplies_products():
 def document(path, title, description, body, image=""):
     canonical = f"{ORIGIN}/{path}"
     brand = escape(BRAND)
+    shop_link = '<a href="../shop/">Shop &amp; pickup</a>' if PHARMACY else ""
     social_image = f'\n  <meta property="og:image" content="{ORIGIN}/{escape(image)}">' if image else ""
     return f'''<!doctype html>
 <html lang="en-GH">
@@ -78,6 +79,7 @@ def document(path, title, description, body, image=""):
   <header><nav class="wrap" aria-label="Main navigation">
     <a href="../">{brand}</a>
     <a href="index.html">All products</a>
+    {shop_link}
   </nav></header>
   <main class="wrap">
 {body}
@@ -99,6 +101,7 @@ def product_page(item):
     if PHARMACY:
         local = "Klagon, Tema and Tamale"
         action = '<a class="action" href="tel:+233502113175">Call to check availability</a>'
+        action += f' <a href="../shop/?product={item["id"]}">Check shop availability</a>'
         action += ' <a href="../pharmacy-locations.html">Find a pharmacy branch</a>'
         if item["label"]:
             details = f'<p><a href="../{escape(item["label"])}">View the product label</a></p>'
@@ -172,6 +175,12 @@ def main():
     for item in products:
         (pages / f"{item['id']}.html").write_text(product_page(item))
     (pages / "index.html").write_text(directory(products))
+    if PHARMACY:
+        # Pickup eligibility is deliberately limited to non-medicine retail items.
+        catalog = [{key: item[key] for key in ("id", "name", "category", "image")}
+                   | {"searchText": item["description"],
+                      "retailPickup": item["category"] == "Home fragrance"} for item in products]
+        (ROOT / "shop" / "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
     sitemap(ids)
     print(f"{DOMAIN}: generated {len(products)} product pages")
 

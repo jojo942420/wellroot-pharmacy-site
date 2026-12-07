@@ -1,0 +1,354 @@
+[
+  {
+    "id": "skin-radiance",
+    "name": "Skin Radiance",
+    "category": "Skin & body care",
+    "image": "assets/catalog-shelf/skin-radiance.webp",
+    "searchText": "AJ Wellness combines collagen peptides, hyaluronic acid, glutathione, biotin and antioxidant nutrients in a beauty supplement for daily skin nutrition. Each carton contains 30 softgels.",
+    "retailPickup": false
+  },
+  {
+    "id": "facial-serums",
+    "name": "Facial serums",
+    "category": "Skin & body care",
+    "image": "assets/catalog-shelf/serum-alt.webp",
+    "searchText": "TWG 5-in-1 facial serum comes in a dropper bottle for easy application. Choose from the available serum varieties to suit your skincare routine.",
+    "retailPickup": false
+  },
+  {
+    "id": "hair-skin-nails",
+    "name": "Hair, Skin & Nails",
+    "category": "Skin & body care",
+    "image": "assets/catalog-shelf/hair-skin-nails.webp",
+    "searchText": "Nature’s Care strawberry-flavoured gummies combine biotin and collagen in a chewable hair, skin and nails supplement. The label lists 2,500 mcg of biotin per serving.",
+    "retailPickup": false
+  },
+  {
+    "id": "collagen-gummies",
+    "name": "Collagen gummies",
+    "category": "Skin & body care",
+    "image": "assets/catalog-shelf/collagen-gummies-dek450.webp",
+    "searchText": "Two Dek450 collagen gummy blends feature types I and III collagen. Choose the vitamin C blend or the French vanilla collagen peptide variety.",
+    "retailPickup": false
+  },
+  {
+    "id": "pcos-multivitamin",
+    "name": "PCOS Multivitamin",
+    "category": "Women’s & men’s wellness",
+    "image": "assets/catalog-shelf/pcos-alt.webp",
+    "searchText": "Happy Hormones pairs myo-inositol and D-chiro-inositol with omega-3, magnesium, zinc and vitamin D in a women’s wellness formula. Each jar contains 120 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "ovaboost-for-women",
+    "name": "OvaBoost for Women",
+    "category": "Women’s & men’s wellness",
+    "image": "assets/catalog-shelf/ovaboost-women.webp",
+    "searchText": "Dek450 OvaBoost combines myo-inositol, methylfolate and vitamin E with a blend that includes grape seed extract, CoQ10 and melatonin. Each bottle contains 90 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "womens-probiotics",
+    "name": "Women’s Probiotics",
+    "category": "Probiotics",
+    "image": "assets/catalog-shelf/womens-probiotics.webp",
+    "searchText": "A women’s probiotic blend with 18 strains, prebiotics and cranberry. This bottle contains 60 vegetarian capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "menopause-probiotics",
+    "name": "Menopause Probiotics",
+    "category": "Probiotics",
+    "image": "assets/catalog-shelf/menopause-probiotics.webp",
+    "searchText": "This probiotic and prebiotic blend is formulated for women during menopause. Each pack contains 60 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "womens-probiotic-gummies",
+    "name": "Women’s Probiotic Gummies",
+    "category": "Probiotics",
+    "image": "assets/catalog-shelf/cranberry-gummies.webp",
+    "searchText": "Cranberry-flavoured chewable probiotics. The pouch lists 5 billion CFU per serving and contains 60 gummies.",
+    "retailPickup": false
+  },
+  {
+    "id": "mens-fertility-tablets",
+    "name": "Men’s Fertility Tablets",
+    "category": "Women’s & men’s wellness",
+    "image": "assets/catalog-shelf/mens-alt.webp",
+    "searchText": "WinsTown combines vitamins, minerals and other nutrients in a dietary supplement formulated for men’s reproductive wellness. Each bottle contains 60 tablets.",
+    "retailPickup": false
+  },
+  {
+    "id": "shilajit-gummies",
+    "name": "Shilajit Gummies",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/shilajit-gummies.webp",
+    "searchText": "Dek450’s vegan gummies combine shilajit, chaga mushroom and ashwagandha with vitamins B12 and D2. Each bottle contains 60 gummies.",
+    "retailPickup": false
+  },
+  {
+    "id": "dhop-probiotic-capsules",
+    "name": "DHOP Probiotic Capsules",
+    "category": "Probiotics",
+    "image": "assets/catalog-shelf/dhop-probiotic.webp",
+    "searchText": "DHOP Gastrointestinal Probiotics combines a probiotic blend with turmeric and milk thistle extracts. Each box contains 60 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "vaginal-probiotic",
+    "name": "Vaginal Probiotic",
+    "category": "Probiotics",
+    "image": "assets/catalog-shelf/vaginal-probiotic.webp",
+    "searchText": "Dek450’s women’s probiotic formula combines probiotic cultures with cranberry and XOS (xylooligosaccharides), a prebiotic. Each bottle contains 60 vegan capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "kidney-cleanse",
+    "name": "Kidney Cleanse",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/kidney-cleanse.webp",
+    "searchText": "A cranberry and botanical formula with Pacran cranberry, astragalus and uva ursi. Each bottle contains 60 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "coq10-300-mg",
+    "name": "CoQ10 · 300 mg",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/coq10-300mg.webp",
+    "searchText": "Dek450’s coenzyme Q10 supplement contains 300 mg of CoQ10 in a vegan capsule format. Each bottle contains 90 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "joint-support",
+    "name": "Joint Support",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/joint-support.webp",
+    "searchText": "This joint and bone formula combines glucosamine, MSM and chondroitin in a tablet. The pictured pack contains 90 tablets.",
+    "retailPickup": false
+  },
+  {
+    "id": "memory-focus",
+    "name": "Memory & Focus",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/alpha-brain.webp",
+    "searchText": "A capsule-format supplement formulated for everyday cognitive wellness. The pack contains 60 capsules and is labelled caffeine-free.",
+    "retailPickup": false
+  },
+  {
+    "id": "magnesium-complex",
+    "name": "Magnesium Complex",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/magnesium-complex.webp",
+    "searchText": "This 12-in-1 magnesium blend includes magnesium glycinate, citrate, malate and taurate. Each bottle contains 120 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "sleep-gummies",
+    "name": "Sleep Gummies",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/sleep-gummies.webp",
+    "searchText": "Nature Sleep combines melatonin, GABA and 5-HTP in a chewable evening supplement. Each bottle contains 60 gummies.",
+    "retailPickup": false
+  },
+  {
+    "id": "eye-vitamins",
+    "name": "Eye Vitamins",
+    "category": "Vitamins",
+    "image": "assets/catalog-shelf/eye-vitamins.webp",
+    "searchText": "An eye nutrition formula for adults aged 40 and over, featuring lutein and zeaxanthin. Each bottle contains 120 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "vitamin-d3-5-000-iu",
+    "name": "Vitamin D3 · 5,000 IU",
+    "category": "Vitamins",
+    "image": "assets/catalog-shelf/vitamin-d3-5000iu.webp",
+    "searchText": "Dek450’s high-potency vitamin D3 supplement contains 5,000 IU of cholecalciferol per capsule. Each bottle contains 60 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "evening-primrose-oil",
+    "name": "Evening Primrose Oil",
+    "category": "Women’s & men’s wellness",
+    "image": "assets/catalog-shelf/evening-primrose.webp",
+    "searchText": "AJ Wellness Primosa contains 1,000 mg of cold-pressed evening primrose oil per softgel. Each carton contains 30 softgels.",
+    "retailPickup": false
+  },
+  {
+    "id": "body-lotions",
+    "name": "Body Lotions",
+    "category": "Skin & body care",
+    "image": "assets/catalog-shelf/body-lotion.webp",
+    "searchText": "TWG moisturising body lotions come in niacinamide and rice pulp varieties. Each pump bottle contains 500 mL.",
+    "retailPickup": false
+  },
+  {
+    "id": "omega-3-dha-500",
+    "name": "Omega-3 · DHA-500",
+    "category": "Vitamins",
+    "image": "assets/catalog-shelf/dha-500.webp",
+    "searchText": "NOW Foods Double Strength DHA-500 provides 500 mg DHA and 250 mg EPA per enteric-coated fish oil softgel. Each bottle contains 90 softgels.",
+    "retailPickup": false
+  },
+  {
+    "id": "intimate-rose-myo-d-chiro-inositol",
+    "name": "Intimate Rose Myo & D-Chiro Inositol",
+    "category": "Women’s & men’s wellness",
+    "image": "assets/catalog-shelf/intimate-rose-inositol.webp",
+    "searchText": "Intimate Rose pairs myo-inositol and D-chiro inositol in a 40:1 ratio, with ashwagandha root and vitamin D3. Each bottle contains 120 vegetarian capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "aj-wellness-zinstar",
+    "name": "AJ Wellness Zinstar",
+    "category": "Vitamins",
+    "image": "assets/catalog-shelf/aj-zinstar.webp",
+    "searchText": "A multivitamin and mineral blend featuring zinc, ginseng extract, amino acids and citrus bioflavonoids. Each carton contains 30 softgels.",
+    "retailPickup": false
+  },
+  {
+    "id": "aj-wellness-pregnapro",
+    "name": "AJ Wellness Pregnapro",
+    "category": "Women’s & men’s wellness",
+    "image": "assets/catalog-shelf/aj-pregnapro.webp",
+    "searchText": "A prenatal formula for preconception and early pregnancy with folic acid, iron, iodine, DHA and choline. Each carton contains 30 softgels.",
+    "retailPickup": false
+  },
+  {
+    "id": "aj-wellness-hepavital",
+    "name": "AJ Wellness Hepavital",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/aj-hepavital.webp",
+    "searchText": "AJ Wellness combines milk thistle-derived silymarin with lecithin, L-glutathione and B vitamins in a botanical and nutrient blend. Each carton contains 30 softgels.",
+    "retailPickup": false
+  },
+  {
+    "id": "wellwoman-multivitamin-gummies",
+    "name": "Wellwoman Multivitamin Gummies",
+    "category": "Vitamins",
+    "image": "assets/catalog-shelf/wellwoman-multivitamin-gummies.webp",
+    "searchText": "Vitabiotics’ berry-flavoured vegan gummies provide 22 nutrients, including iron, folic acid, vitamin D and zinc, alongside evening primrose and starflower oils.",
+    "retailPickup": false
+  },
+  {
+    "id": "lineone-d3-k2-gummies",
+    "name": "LINEONE D3 + K2 Gummies",
+    "category": "Vitamins",
+    "image": "assets/catalog-nov/lineone-d3-k2-gummies.webp",
+    "searchText": "LINEONE’s label lists 10,000 IU of vitamin D3 and 100 mcg of vitamin K2 per serving. Each bottle contains 60 gummies across 30 servings.",
+    "retailPickup": false
+  },
+  {
+    "id": "now-betaine-hcl-648-mg",
+    "name": "NOW Betaine HCl · 648 mg",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/now-betaine-hcl.webp",
+    "searchText": "A digestive supplement with 648 mg of betaine hydrochloride per capsule, combined with acid-stable pepsin. Each bottle contains 120 vegetarian capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "now-phosphatidyl-serine-100-mg",
+    "name": "NOW Phosphatidyl Serine · 100 mg",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/now-phosphatidyl-serine.webp",
+    "searchText": "Each vegetarian capsule contains 100 mg of soy-derived phosphatidylserine, with choline and inositol. Each bottle contains 60 capsules. Contains soy.",
+    "retailPickup": false
+  },
+  {
+    "id": "now-saw-palmetto-extract",
+    "name": "NOW Saw Palmetto Extract",
+    "category": "Women’s & men’s wellness",
+    "image": "assets/catalog-shelf/now-saw-palmetto.webp",
+    "searchText": "NOW Foods’ men’s wellness formula combines saw palmetto berry extract with pumpkin seed oil and zinc. This bottle contains 90 softgels.",
+    "retailPickup": false
+  },
+  {
+    "id": "now-l-theanine-200-mg",
+    "name": "NOW L-Theanine · 200 mg",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/now-l-theanine.webp",
+    "searchText": "NOW Foods Double Strength pairs 200 mg of L-theanine with 100 mg of inositol per capsule. Each bottle contains 120 vegetarian capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "now-glycine-1-000-mg",
+    "name": "NOW Glycine · 1,000 mg",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/now-glycine.webp",
+    "searchText": "A free-form amino acid supplement with 1,000 mg of glycine per capsule. Each bottle contains 100 vegetarian capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "now-berberine-glucose-support",
+    "name": "NOW Berberine Glucose Support",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/now-berberine.webp",
+    "searchText": "Each softgel contains 400 mg of berberine HCl from Indian barberry bark and 700 mg of medium-chain triglyceride (MCT) oil. Each bottle contains 90 softgels.",
+    "retailPickup": false
+  },
+  {
+    "id": "acentialabs-liver-cleanse-detox",
+    "name": "Acentialabs Liver Cleanse & Detox",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/acentialabs-liver-cleanse.webp",
+    "searchText": "Acentialabs’ botanical blend includes milk thistle, dandelion root, beetroot and grape seed extract. Each bottle contains 60 vegetarian capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "blood-sugar-complex",
+    "name": "Blood Sugar Complex",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/blood-sugar-complex.webp",
+    "searchText": "This 20-ingredient supplement blend features cinnamon, chromium and mulberry. Each bottle contains 60 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "antarctic-krill-oil-2-000-mg",
+    "name": "Antarctic Krill Oil · 2,000 mg",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/antarctic-krill-oil.webp",
+    "searchText": "Antarctic krill oil supplies omega-3s EPA and DHA alongside astaxanthin. The label lists 2,000 mg of krill oil per serving. Each bottle contains 120 quick-release softgels.",
+    "retailPickup": false
+  },
+  {
+    "id": "mushroom-ashwagandha-gummies",
+    "name": "Mushroom & Ashwagandha Gummies",
+    "category": "Other supplements",
+    "image": "assets/catalog-shelf/mushroom-ashwagandha-gummies.webp",
+    "searchText": "Chewable gummies with ashwagandha and seven mushrooms, including lion’s mane, reishi, turkey tail and cordyceps. Each pouch contains 211 g.",
+    "retailPickup": false
+  },
+  {
+    "id": "apgma-lumbar-cold-compress-gel",
+    "name": "APGMA Lumbar Cold Compress Gel",
+    "category": "Skin & body care",
+    "image": "assets/catalog-shelf/apgma-lumbar-cold-compress-gel.webp",
+    "searchText": "A topical cooling gel for application to the lower back. Each APGMA tube contains 20 g.",
+    "retailPickup": false
+  },
+  {
+    "id": "sp-6-brightening-toothpaste",
+    "name": "SP-6 Brightening+ Toothpaste",
+    "category": "Oral care",
+    "image": "assets/catalog-shelf/sp6-brightening-toothpaste.webp",
+    "searchText": "Mint-flavoured toothpaste for everyday brushing, with a brightening formula marketed for surface stains. Each tube contains 120 g.",
+    "retailPickup": false
+  },
+  {
+    "id": "oral-complete-60-capsules",
+    "name": "Oral Complete · 60 capsules",
+    "category": "Oral care",
+    "image": "assets/catalog-nov/oral-complete-60.webp",
+    "searchText": "Oral Complete Maximum Strength Oral Health Formula comes in a capsule format for an oral care routine. Each bottle contains 60 capsules.",
+    "retailPickup": false
+  },
+  {
+    "id": "loris-parfum-reed-diffusers",
+    "name": "Loris Parfum Reed Diffusers",
+    "category": "Home fragrance",
+    "image": "assets/catalog-shelf/loris-reed-diffuser.webp",
+    "searchText": "A 120 mL home fragrance with reeds that gradually release scent into the room. Explore varieties such as Strawberry Garden, Peach, Oud, Lavender & Musk, Ocean Breeze and Cherry & Caramel.",
+    "retailPickup": true
+  }
+]
