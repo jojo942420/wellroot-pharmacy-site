@@ -1,4 +1,4 @@
-import { branches, branchKeys, canRequest, loadCatalogue, matches, node, readDelivery } from '../shop/model.js?v=2';
+import { branches, branchKeys, canRequest, deliveryAreaStatus, loadCatalogue, matches, money, node, orderRequest, readDelivery } from '../shop/model.js?v=3';
 
 const byId = id => document.getElementById(id);
 const editor = byId('editor');
@@ -20,10 +20,42 @@ function numeric(labelText, value, options) {
 }
 
 function init({ items, entries, delivery }) {
+  const testMessage = byId('pilot-message');
+  const testStatus = byId('pilot-status');
+  const readyAt = branch => items.filter(item => canRequest(item, entries.get(item.id), branch));
+  const launchCards = new Map();
+
+  for (const branch of branchKeys) {
+    const panel = node('article', '', 'launch-branch');
+    const count = readyAt(branch).length;
+    const published = node('p', 'Published order-ready items: ' + count, 'secondary');
+    const draft = node('p');
+    const link = node('a', 'View order-ready items in this branch');
+    link.href = '../shop/?branch=' + branch + '&ready=1#store-grid';
+    panel.append(node('h3', branches[branch]), published, draft, link);
+    byId('launch-branches').append(panel);
+    launchCards.set(branch, draft);
+  }
+
+  function updateReadiness() {
+    for (const [branch, draft] of launchCards) {
+      const count = readyAt(branch).length;
+      const { enabled, areas, feePesewas } = readBranch(branch);
+      const label = count ? count + ' order-ready in this draft.' : 'Draft needs an eligible item with a price and available stock.';
+      const shipping = !enabled ? ' Pickup only.' : (areas.length && feePesewas !== null
+        ? ' Delivery areas and fee set.' : ' Delivery details confirmed by quote.');
+      draft.textContent = label + shipping;
+    }
+  }
+
+
   function invalidateDraft() {
     byId('output-label').hidden = true;
     copy.disabled = true;
     status.textContent = 'Changes are ready to prepare.';
+    testMessage.hidden = true;
+    testStatus.textContent = '';
+    updateReadiness();
   }
 
   const deliveryFields = new Map();
@@ -46,11 +78,68 @@ function init({ items, entries, delivery }) {
     areas.placeholder = 'Leave blank to confirm by WhatsApp';
     areas.value = settings.areas.join(', ');
     areaLabel.append(areas);
-    fieldset.append(enableLabel, fee.label, areaLabel);
+    const noteLabel = node('label', 'Public service note');
+    const serviceNote = node('input');
+    serviceNote.type = 'text';
+    serviceNote.maxLength = 150;
+    serviceNote.value = settings.serviceNote;
+    serviceNote.placeholder = 'E.g. The branch confirms requests during opening hours';
+    noteLabel.append(serviceNote);
+    fieldset.append(enableLabel, fee.label, areaLabel, noteLabel);
     fieldset.addEventListener('input', invalidateDraft);
-    deliveryFields.set(branch, { enable, fee: fee.input, areas });
+    deliveryFields.set(branch, { enable, fee: fee.input, areas, serviceNote });
     byId('delivery-settings').append(fieldset);
   }
+
+  function readBranch(branch) {
+    const { enable, fee, areas, serviceNote } = deliveryFields.get(branch);
+    return readDelivery({
+      enabled: enable.checked,
+      feePesewas: fee.value && fee.validity.valid ? Math.round(fee.valueAsNumber * 100) : null,
+      areas: areas.value.split(','),
+      serviceNote: serviceNote.value,
+    });
+  }
+
+  byId('pilot-method').addEventListener('change', event => {
+    byId('pilot-area-label').hidden = event.target.value !== 'delivery';
+    testMessage.hidden = true;
+    testStatus.textContent = '';
+  });
+  for (const input of [byId('pilot-branch'), byId('pilot-area')]) {
+    input.addEventListener('input', () => {
+      testMessage.hidden = true;
+      testStatus.textContent = '';
+    });
+  }
+  const pilot = byId('pilot-preview');
+  pilot.disabled = false;
+  pilot.addEventListener('click', () => {
+    const branch = byId('pilot-branch').value;
+    const method = byId('pilot-method').value;
+    const item = readyAt(branch)[0];
+    testMessage.hidden = true;
+    if (!item) {
+      testStatus.textContent = 'Set a confirmed price and stock quantity and enable requests for an eligible product at this branch.';
+      return;
+    }
+    const settings = readBranch(branch);
+    const area = byId('pilot-area').value.trim();
+    if (method === 'delivery') {
+      const issue = deliveryAreaStatus(settings, area);
+      if (issue) {
+        testStatus.textContent = issue;
+        return;
+      }
+    }
+    const subtotal = entries.get(item.id).pricePesewas;
+    const lines = ['1 × ' + item.name + ' at ' + money.format(subtotal / 100)];
+    const request = orderRequest({ method, branch, area, delivery: settings, lines, subtotal });
+    if (!request) return;
+    testMessage.textContent = new URL(request).searchParams.get('text');
+    testMessage.hidden = false;
+    testStatus.textContent = 'Preview using draft values. No request was sent.';
+  });
 
   const rows = new Map();
   byId('item-count').textContent = items.length;
@@ -104,9 +193,15 @@ function init({ items, entries, delivery }) {
     rows.set(item.id, { row, fields });
   }
 
-  byId('owner-search').addEventListener('input', event => {
-    for (const item of items) rows.get(item.id).row.hidden = !matches(item, event.target.value);
-  });
+  const search = byId('owner-search');
+  const eligibleOnly = byId('eligible-only');
+  function filterRows() {
+    for (const item of items) {
+      rows.get(item.id).row.hidden = (eligibleOnly.checked && !item.retailPickup) || !matches(item, search.value);
+    }
+  }
+  search.addEventListener('input', filterRows);
+  eligibleOnly.addEventListener('change', filterRows);
 
   prepare.disabled = false;
   prepare.addEventListener('click', () => {
@@ -114,7 +209,8 @@ function init({ items, entries, delivery }) {
       const { row, fields } = rows.get(item.id);
       const invalid = fields.find(field => !field.validity.valid);
       if (invalid) {
-        byId('owner-search').value = '';
+        search.value = '';
+        eligibleOnly.checked = false;
         for (const part of rows.values()) part.row.hidden = false;
         row.hidden = false;
         invalid.reportValidity();
@@ -130,18 +226,16 @@ function init({ items, entries, delivery }) {
       }
     }
     const deliveryUpdate = {};
-    for (const [branch, { enable, fee, areas }] of deliveryFields) {
+    for (const [branch, { fee }] of deliveryFields) {
       if (!fee.validity.valid) {
         fee.reportValidity();
         status.textContent = 'Check the delivery fee for ' + branches[branch] + '.';
         return;
       }
-      const config = readDelivery({
-        enabled: enable.checked,
-        feePesewas: fee.value === '' ? null : Math.round(fee.valueAsNumber * 100),
-        areas: areas.value.split(','),
-      });
-      if (!config.enabled || config.feePesewas !== null || config.areas.length) deliveryUpdate[branch] = config;
+      const config = readBranch(branch);
+      if (!config.enabled || config.feePesewas !== null || config.areas.length || config.serviceNote) {
+        deliveryUpdate[branch] = config;
+      }
     }
     if (Object.keys(deliveryUpdate).length) updated._delivery = deliveryUpdate;
     output.value = JSON.stringify(updated, null, 2) + '\n';
@@ -163,6 +257,7 @@ function init({ items, entries, delivery }) {
   });
   status.textContent = 'Catalogue loaded.';
   metrics();
+  updateReadiness();
 }
 
 loadCatalogue().then(init).catch(() => {

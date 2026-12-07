@@ -26,7 +26,9 @@ export function readDelivery(value) {
   const areas = Array.isArray(config.areas)
     ? config.areas.filter(area => typeof area === 'string').map(area => area.trim().slice(0, 70)).filter(Boolean)
     : [];
-  return { enabled: config.enabled !== false, feePesewas: validFee ? config.feePesewas : null, areas: [...new Set(areas)] };
+  const serviceNote = typeof config.serviceNote === 'string' ? config.serviceNote.trim().slice(0, 150) : '';
+  return { enabled: config.enabled !== false, feePesewas: validFee ? config.feePesewas : null,
+    areas: [...new Set(areas)], serviceNote };
 }
 
 export function deliveryAreaStatus(delivery, area) {

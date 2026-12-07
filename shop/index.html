@@ -9,8 +9,8 @@
   <link rel="icon" href="../assets/brand/dek450-mortar-and-pestle.png" type="image/png">
   <link rel="preload" href="../assets/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../pharmacy.css?v=motion">
-  <link rel="stylesheet" href="storefront.css?v=4">
-  <script type="module" src="shop.js?v=5"></script>
+  <link rel="stylesheet" href="storefront.css?v=5">
+  <script type="module" src="shop.js?v=6"></script>
 </head>
 <body>
   <a class="skip-link" href="#store-grid">Skip to products</a>
@@ -54,8 +54,10 @@
               <label>Branch<select id="branch"><option value="klagon">Klagon, Tema</option><option value="tamale">Tamale</option></select></label>
               <label>Sort by<select id="sort"><option value="">Catalogue order</option><option value="name">Name A–Z</option><option value="stock">In stock first</option><option value="price">Price, low to high</option></select></label>
               <label class="sf-checkbox"><input id="in-stock" type="checkbox"> Confirmed in stock</label>
+              <label class="sf-checkbox"><input id="order-ready" type="checkbox"> Ready to order</label>
               <button class="sf-reset" id="store-reset" type="button" hidden>Clear filters</button>
             </div>
+            <p class="sf-branch-info" id="branch-delivery-info" hidden></p>
             <div class="sf-grid" id="store-products"></div>
             <p class="sf-empty" id="store-empty" hidden>No products match those filters.</p>
             <button class="sf-more" id="store-more" type="button" hidden>Show more products</button>
@@ -82,7 +84,7 @@
               <div class="sf-summary-total"><dt>Estimated total</dt><dd id="total"></dd></div>
             </dl>
             <button class="sf-action sf-checkout" id="submit-request" type="button" disabled><span class="sf-icon sf-icon-receipt-text" aria-hidden="true"></span> Checkout on WhatsApp</button>
-            <p class="sf-note" id="order-note">The branch confirms your request, stock and price before pickup.</p>
+            <p class="sf-note" id="order-note">Send your request on WhatsApp. The branch confirms stock and tells you when your order is ready.</p>
             <div class="sf-basket-help"><strong>Need help finding an item?</strong><a href="tel:+233502113175"><span class="sf-icon sf-icon-phone" aria-hidden="true"></span> Call 050 211 3175</a></div>
           </aside>
         </div>

@@ -7,8 +7,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>Owner Dashboard | Dek450 Pharmacy</title>
   <link rel="icon" href="../assets/brand/dek450-mortar-and-pestle.png" type="image/png">
-  <link rel="stylesheet" href="../shop/commerce.css?v=motion">
-  <script type="module" src="owner.js?v=2"></script>
+  <link rel="stylesheet" href="../shop/commerce.css?v=launch">
+  <script type="module" src="owner.js?v=3"></script>
 </head>
 <body>
   <header><nav class="wrap" aria-label="Owner navigation">
@@ -25,16 +25,33 @@
       <p class="panel"><strong id="stock-count">–</strong>Products with recorded stock</p>
       <p class="panel"><strong id="pickup-count">–</strong>Items eligible for pickup</p>
     </div>
+    <section class="panel launch-panel" aria-labelledby="launch-title">
+      <h2 id="launch-title">Branch launch readiness</h2>
+      <p class="secondary">Start with one branch. Confirm prices and stock for eligible products, set delivery coverage, and preview a checkout before publishing.</p>
+      <div class="launch-grid" id="launch-branches"></div>
+      <details class="checkout-preview">
+        <summary>Preview an order without sending it</summary>
+        <div class="controls">
+          <label>Test branch <select id="pilot-branch"><option value="klagon">Klagon, Tema</option><option value="tamale">Tamale</option></select></label>
+          <label>Order type <select id="pilot-method"><option value="pickup">Branch pickup</option><option value="delivery">Delivery</option></select></label>
+          <label id="pilot-area-label" hidden>Delivery area <input id="pilot-area" type="text" maxlength="70" placeholder="Enter a neighbourhood"></label>
+          <button type="button" id="pilot-preview" disabled>Preview draft order</button>
+        </div>
+        <p id="pilot-status" class="secondary" role="status"></p>
+        <pre id="pilot-message" hidden></pre>
+      </details>
+      <p class="secondary">For online medicine orders, <a href="https://pcghana.org/epharmacy-application/" rel="noopener noreferrer">check Ghana Pharmacy Council’s ePharmacy registration process</a>.</p>
+    </section>
     <section class="panel" aria-labelledby="editor-title">
       <h2 id="editor-title">Prices and branch stock</h2>
-      <div class="controls"><label>Find an item <input id="owner-search" type="search" placeholder="Product name or category"></label></div>
+      <div class="controls"><label>Find an item <input id="owner-search" type="search" placeholder="Product name or category"></label><label class="eligible-filter"><input id="eligible-only" type="checkbox"> Eligible for online retail orders</label></div>
       <p class="secondary">Blank means unconfirmed. Enter only quantities you want to publish. A quantity of zero is displayed as out of stock. Pickup requests are enabled only for eligible non-medicine retail products.</p>
       <p id="owner-status" role="status">Loading catalogue…</p>
       <div id="editor"></div>
     </section>
     <section class="panel publish-panel" aria-labelledby="delivery-title">
       <h2 id="delivery-title">Branch delivery settings</h2>
-      <p class="secondary">Leave the fee blank for quotes. Enter coverage areas separated by commas, or leave them blank so the branch can confirm coverage with each customer.</p>
+      <p class="secondary">Leave the fee blank for quotes. Enter coverage areas separated by commas. Add a public service note if customers need to know when your team confirms requests.</p>
       <div class="owner-delivery" id="delivery-settings"></div>
     </section>
     <section class="panel publish-panel" aria-labelledby="publish-title">

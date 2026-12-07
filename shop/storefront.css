@@ -160,3 +160,5 @@
 .sf-delivery { margin-bottom: .7rem; }
 .sf-delivery label { display: block; margin-bottom: .25rem; font-weight: 700; }
 .sf-delivery input { width: 100%; min-height: 42px; padding: .4rem .55rem; border: 1px solid #849a8b; border-radius: .45rem; color: var(--dark); background: white; }
+
+.sf-branch-info { margin-bottom: .7rem; padding: .55rem .7rem; color: #355747; font-size: .88rem; background: #eaf1e7; border-radius: .5rem; }

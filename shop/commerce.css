@@ -72,3 +72,14 @@ footer { background: white; padding-block: 1rem; border-top: 1px solid var(--bor
 .owner-delivery label { margin-bottom: .55rem; }
 .owner-delivery .eligible { display: flex; align-items: center; }
 @media (min-width: 690px) { .owner-delivery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.launch-panel { margin-bottom: 1rem; }
+.launch-grid { display: grid; gap: .75rem; }
+.launch-branch { border: 1px solid var(--border); border-radius: .65rem; padding: .75rem; background: #f5f8f2; }
+.launch-branch p { margin: .25rem 0 .55rem; }
+.launch-branch h3 { font-size: 1.08rem; }
+.checkout-preview { margin-block: .85rem; }
+.checkout-preview summary { cursor: pointer; font-weight: 700; color: var(--green); }
+.checkout-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .65rem; background: #f5f8f2; border-radius: .55rem; font: inherit; }
+@media (min-width: 650px) { .launch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.eligible-filter { display: flex; align-items: center; gap: .45rem; min-height: 42px; }

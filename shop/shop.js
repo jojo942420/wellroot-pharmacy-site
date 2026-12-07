@@ -1,4 +1,4 @@
-import { branches, canRequest, deliveryAreaStatus, loadCatalogue, matches, money, node, orderRequest } from './model.js?v=2';
+import { branches, canRequest, deliveryAreaStatus, loadCatalogue, matches, money, node, orderRequest } from './model.js?v=3';
 
 const byId = id => document.getElementById(id);
 const search = byId('search');
@@ -6,6 +6,7 @@ const category = byId('category');
 const branch = byId('branch');
 const sort = byId('sort');
 const onlyStock = byId('in-stock');
+const orderReady = byId('order-ready');
 const more = byId('store-more');
 const reset = byId('store-reset');
 const categoryLinks = [...document.querySelectorAll('[data-store-category]')];
@@ -73,8 +74,8 @@ function init({ items, entries, delivery }) {
     const shipping = deliveryChoice.checked;
     byId('delivery-info').hidden = !shipping;
     byId('order-note').textContent = shipping
-      ? 'The branch confirms stock, delivery charges and timing on WhatsApp. Share the exact address there after confirmation.'
-      : 'The branch confirms your request, stock and price before pickup.';
+      ? 'Send your request on WhatsApp. The branch confirms coverage, stock and timing before asking for the exact delivery address.'
+      : 'Send your request on WhatsApp. The branch confirms stock and tells you when your order is ready.';
     const warning = shipping ? deliveryAreaStatus(settings, area.value) : '';
     const deliveryLabel = byId('delivery-status');
     deliveryLabel.textContent = warning || (shipping ? (settings.feePesewas === null
@@ -101,6 +102,17 @@ function init({ items, entries, delivery }) {
 
   function updateDeliveryOptions() {
     const settings = delivery[branch.value];
+    const summary = byId('branch-delivery-info');
+    const details = [];
+    if (settings.enabled) {
+      details.push(settings.areas.length ? 'Delivery areas: ' + settings.areas.join(', ') : 'Delivery coverage confirmed on WhatsApp.');
+      if (settings.feePesewas !== null) details.push('Estimated delivery fee: ' + format(settings.feePesewas) + '.');
+    } else {
+      details.push('Branch pickup available for eligible items.');
+    }
+    if (settings.serviceNote) details.push(settings.serviceNote);
+    summary.textContent = details.join(' ');
+    summary.hidden = false;
     deliveryChoice.disabled = !settings.enabled;
     const label = byId('delivery-choice-label');
     label.textContent = settings.enabled ? 'Delivery' : 'Delivery unavailable from this branch';
@@ -115,6 +127,8 @@ function init({ items, entries, delivery }) {
   const byProduct = new Map(items.map(item => [item.id, item]));
   const query = new URLSearchParams(location.search);
   const productId = query.get('product');
+  if (Object.hasOwn(branches, query.get('branch'))) branch.value = query.get('branch');
+  orderReady.checked = query.get('ready') === '1';
   let visibleCount = pageSize;
   if (byProduct.has(productId)) search.value = byProduct.get(productId).name;
   for (const group of [...new Set(items.map(item => item.category))].sort()) {
@@ -255,7 +269,9 @@ function init({ items, entries, delivery }) {
   function renderProducts({ append = false, entrance = false } = {}) {
     const available = item => entries.get(item.id).stock[branch.value] > 0;
     const found = items.filter(item => (!category.value || item.category === category.value)
-      && (!onlyStock.checked || available(item)) && matches(item, search.value));
+      && (!onlyStock.checked || available(item))
+      && (!orderReady.checked || canRequest(item, entries.get(item.id), branch.value))
+      && matches(item, search.value));
     if (sort.value === 'name') found.sort((a, b) => a.name.localeCompare(b.name, 'en-GH'));
     if (sort.value === 'stock') found.sort((a, b) => Number(available(b)) - Number(available(a)));
     if (sort.value === 'price') found.sort((a, b) =>
@@ -276,8 +292,11 @@ function init({ items, entries, delivery }) {
       ? found.length + (found.length === 1 ? ' product' : ' products')
       : 'Showing ' + showing + ' of ' + found.length + ' products';
     more.hidden = showing >= found.length;
-    reset.hidden = !(search.value.trim() || category.value || onlyStock.checked || sort.value);
+    reset.hidden = !(search.value.trim() || category.value || onlyStock.checked || orderReady.checked || sort.value);
     byId('store-empty').hidden = found.length > 0;
+    byId('store-empty').textContent = orderReady.checked
+      ? 'No products are ready to order with these filters. Call the branch to check availability.'
+      : 'No products match those filters.';
     categoryLinks.forEach(link => {
       if (link.dataset.storeCategory === category.value) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
@@ -293,7 +312,7 @@ function init({ items, entries, delivery }) {
   search.addEventListener('keydown', event => {
     if (event.key === 'Enter') byId('browse-title').focus();
   });
-  [category, sort, onlyStock].forEach(control => control.addEventListener('change', refresh));
+  [category, sort, onlyStock, orderReady].forEach(control => control.addEventListener('change', refresh));
   branch.addEventListener('change', () => { updateDeliveryOptions(); renderBasket(); refresh(); });
   for (const method of [pickupChoice, deliveryChoice]) method.addEventListener('change', renderOrder);
   area.addEventListener('input', renderOrder);
@@ -302,6 +321,7 @@ function init({ items, entries, delivery }) {
     category.value = '';
     sort.value = '';
     onlyStock.checked = false;
+    orderReady.checked = false;
     refresh();
     category.focus();
   });
