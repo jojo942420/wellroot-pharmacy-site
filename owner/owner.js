@@ -1,4 +1,4 @@
-import { branches, branchKeys, canRequest, loadCatalogue, matches, node } from '../shop/model.js';
+import { branches, branchKeys, canRequest, loadCatalogue, matches, node, readDelivery } from '../shop/model.js?v=2';
 
 const byId = id => document.getElementById(id);
 const editor = byId('editor');
@@ -19,7 +19,39 @@ function numeric(labelText, value, options) {
   return { label, input };
 }
 
-function init({ items, entries }) {
+function init({ items, entries, delivery }) {
+  function invalidateDraft() {
+    byId('output-label').hidden = true;
+    copy.disabled = true;
+    status.textContent = 'Changes are ready to prepare.';
+  }
+
+  const deliveryFields = new Map();
+  for (const branch of branchKeys) {
+    const settings = delivery[branch];
+    const fieldset = node('fieldset');
+    fieldset.append(node('legend', branches[branch]));
+    const enableLabel = node('label', 'Accept delivery requests', 'eligible');
+    const enable = node('input');
+    enable.type = 'checkbox';
+    enable.checked = settings.enabled;
+    enableLabel.prepend(enable);
+    const fee = numeric('Estimated fee (GH₵)', settings.feePesewas === null ? null : settings.feePesewas / 100, {
+      min: '0', max: '100000', step: '.01',
+    });
+    const areaLabel = node('label', 'Coverage areas');
+    const areas = node('input');
+    areas.type = 'text';
+    areas.maxLength = 600;
+    areas.placeholder = 'Leave blank to confirm by WhatsApp';
+    areas.value = settings.areas.join(', ');
+    areaLabel.append(areas);
+    fieldset.append(enableLabel, fee.label, areaLabel);
+    fieldset.addEventListener('input', invalidateDraft);
+    deliveryFields.set(branch, { enable, fee: fee.input, areas });
+    byId('delivery-settings').append(fieldset);
+  }
+
   const rows = new Map();
   byId('item-count').textContent = items.length;
 
@@ -49,7 +81,7 @@ function init({ items, entries }) {
     const pickup = node('input');
     pickup.type = 'checkbox';
     pickup.checked = entry.pickup;
-    const eligibility = item.retailPickup ? node('label', 'Enable pickup requests', 'eligible')
+    const eligibility = item.retailPickup ? node('label', 'Enable pickup and delivery requests', 'eligible')
       : node('p', 'Pharmacy enquiry only', 'secondary');
     if (item.retailPickup) eligibility.prepend(pickup);
     const availability = node('div');
@@ -65,9 +97,7 @@ function init({ items, entries }) {
         entry.stock[branch] = input.value && input.validity.valid ? input.valueAsNumber : null;
       });
       entry.pickup = item.retailPickup && pickup.checked;
-      byId('output-label').hidden = true;
-      copy.disabled = true;
-      status.textContent = 'Changes are ready to prepare.';
+      invalidateDraft();
       metrics();
     });
     editor.append(row);
@@ -99,6 +129,21 @@ function init({ items, entries }) {
         updated[item.id] = { pricePesewas, stock, pickup };
       }
     }
+    const deliveryUpdate = {};
+    for (const [branch, { enable, fee, areas }] of deliveryFields) {
+      if (!fee.validity.valid) {
+        fee.reportValidity();
+        status.textContent = 'Check the delivery fee for ' + branches[branch] + '.';
+        return;
+      }
+      const config = readDelivery({
+        enabled: enable.checked,
+        feePesewas: fee.value === '' ? null : Math.round(fee.valueAsNumber * 100),
+        areas: areas.value.split(','),
+      });
+      if (!config.enabled || config.feePesewas !== null || config.areas.length) deliveryUpdate[branch] = config;
+    }
+    if (Object.keys(deliveryUpdate).length) updated._delivery = deliveryUpdate;
     output.value = JSON.stringify(updated, null, 2) + '\n';
     byId('output-label').hidden = false;
     copy.disabled = false;

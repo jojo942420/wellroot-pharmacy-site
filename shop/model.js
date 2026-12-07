@@ -20,6 +20,47 @@ export function canRequest(item, entry, branch) {
   return item.retailPickup === true && entry.pickup && entry.pricePesewas !== null && entry.stock[branch] > 0;
 }
 
+export function readDelivery(value) {
+  const config = value && typeof value === 'object' ? value : {};
+  const validFee = Number.isInteger(config.feePesewas) && config.feePesewas >= 0 && config.feePesewas <= 10000000;
+  const areas = Array.isArray(config.areas)
+    ? config.areas.filter(area => typeof area === 'string').map(area => area.trim().slice(0, 70)).filter(Boolean)
+    : [];
+  return { enabled: config.enabled !== false, feePesewas: validFee ? config.feePesewas : null, areas: [...new Set(areas)] };
+}
+
+export function deliveryAreaStatus(delivery, area) {
+  if (!delivery.enabled) return 'Delivery requests are unavailable from this branch.';
+  const entered = area.trim();
+  if (!entered) return 'Enter your town or neighbourhood.';
+  const normalize = value => value.normalize('NFKC').toLocaleLowerCase('en-GH').replace(/\s+/g, ' ').trim();
+  if (delivery.areas.length && !delivery.areas.some(allowed => normalize(allowed) === normalize(entered))) {
+    return 'Choose an area served by this branch: ' + delivery.areas.join(', ') + '.';
+  }
+  return '';
+}
+
+export function orderRequest({ method, branch, area = '', delivery, lines, subtotal }) {
+  if (!lines.length || !Object.hasOwn(branches, branch)) return null;
+  const shipping = method === 'delivery';
+  if (shipping && (!delivery || deliveryAreaStatus(delivery, area))) return null;
+
+  const format = pesewas => money.format(pesewas / 100);
+  const estimate = 'Estimated subtotal: ' + format(subtotal);
+  const message = [
+    'Hello Dek450 Pharmacy. Please confirm this ' + (shipping ? 'delivery' : 'pickup') + ' request.',
+    'Branch: ' + branches[branch],
+  ];
+  if (shipping) message.push('Delivery area: ' + area.trim());
+  message.push(...lines, estimate);
+  if (shipping) {
+    if (delivery.feePesewas === null) message.push('Please confirm delivery coverage, fee and timing.');
+    else message.push('Estimated delivery fee: ' + format(delivery.feePesewas),
+      'Estimated total: ' + format(subtotal + delivery.feePesewas), 'Please confirm availability and delivery timing.');
+  }
+  return 'https://wa.me/233533805134?text=' + encodeURIComponent(message.join('\n'));
+}
+
 async function fetchJson(path) {
   const response = await fetch(new URL(path, import.meta.url), { cache: 'no-cache' });
   if (!response.ok) throw new Error('The catalogue could not be loaded.');
@@ -31,7 +72,11 @@ export async function loadCatalogue() {
   if (!Array.isArray(items) || !source || typeof source !== 'object' || Array.isArray(source)) {
     throw new Error('The catalogue data is invalid.');
   }
-  return { items, entries: new Map(items.map(item => [item.id, readEntry(item, source[item.id])])) };
+  return {
+    items,
+    entries: new Map(items.map(item => [item.id, readEntry(item, source[item.id])])),
+    delivery: Object.fromEntries(branchKeys.map(branch => [branch, readDelivery(source._delivery?.[branch])])),
+  };
 }
 
 export function node(tag, label, className) {

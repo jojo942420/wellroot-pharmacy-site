@@ -62,3 +62,10 @@ textarea { width: 100%; min-height: 7rem; }
 footer { background: white; padding-block: 1rem; border-top: 1px solid var(--border); }
 @media (min-width: 880px) { .layout { grid-template-columns: 1fr 310px; } .basket { position: sticky; top: .65rem; } }
 @media (min-width: 650px) { .editor-row { grid-template-columns: 2fr 1fr .7fr 1.35fr; align-items: center; } }
+
+.owner-delivery { display: grid; gap: .75rem; }
+.owner-delivery fieldset { min-width: 0; margin: 0; padding: .65rem; border: 1px solid var(--border); border-radius: .55rem; }
+.owner-delivery legend { padding-inline: .2rem; font-weight: 750; }
+.owner-delivery label { margin-bottom: .55rem; }
+.owner-delivery .eligible { display: flex; align-items: center; }
+@media (min-width: 690px) { .owner-delivery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

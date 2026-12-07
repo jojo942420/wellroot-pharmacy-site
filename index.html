@@ -77,8 +77,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baskervville&amp;family=Source+Sans+3:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="pharmacy.css?v=store-v1">
-  <link rel="stylesheet" href="shop/storefront.css?v=1">
-  <script type="module" src="shop/shop.js?v=2"></script>
+  <link rel="stylesheet" href="shop/storefront.css?v=2">
+  <script type="module" src="shop/shop.js?v=3"></script>
 </head>
 <body>
   <a class="skip-link" href="#top">Skip to main content</a>
@@ -86,7 +86,7 @@
     <a class="brand" href="#top" aria-label="Dek450 Pharmacy home"><span class="brand-mark"><img class="dek-logo-mark" src="assets/brand/dek450-mortar-and-pestle.png" alt="" width="64" height="64"></span><span>Dek450<span class="brand-sub">PHARMACY LIMITED</span></span></a>
     <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
     <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
-      <a href="#store-grid">Shop</a><a href="#products">Product showcase</a><a href="pharmacy-locations.html">Branches</a><a href="#assistant">Ask Dek450</a><a class="nav-cta" href="#basket"><span aria-hidden="true">▤</span> Pickup basket</a>
+      <a href="#store-grid">Shop</a><a href="#products">Product showcase</a><a href="pharmacy-locations.html">Branches</a><a href="#assistant">Ask Dek450</a><a class="nav-cta" href="#basket"><span aria-hidden="true">▤</span> Order basket</a>
     </nav>
   </header>
   <main id="top" tabindex="-1">
@@ -95,7 +95,7 @@
         <div class="sf-hero-copy">
           <p class="sf-kicker">Dek450 Pharmacy · Klagon &amp; Tamale</p>
           <h1 id="store-title">Shop pharmacy essentials<span>.</span></h1>
-          <p class="sf-intro">Explore skincare, vitamins, wellness and everyday care. Check availability at your preferred branch.</p>
+          <p class="sf-intro">Explore skincare, vitamins, wellness and everyday care. Check branch stock, then choose pickup or request delivery for eligible items.</p>
           <label class="sf-search" for="search"><span class="visually-hidden">Search the store</span><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search products, brands or ingredients"></label>
           <div class="sf-hero-actions">
             <a href="#store-grid">Browse all products <span aria-hidden="true">↓</span></a>
@@ -122,7 +122,7 @@
           <div>
             <div class="sf-controls" aria-label="Filter and sort products">
               <label>Category<select id="category"><option value="">All categories</option></select></label>
-              <label>Pickup branch<select id="branch"><option value="klagon">Klagon, Tema</option><option value="tamale">Tamale</option></select></label>
+              <label>Branch<select id="branch"><option value="klagon">Klagon, Tema</option><option value="tamale">Tamale</option></select></label>
               <label>Sort by<select id="sort"><option value="">Catalogue order</option><option value="name">Name A–Z</option><option value="stock">In stock first</option></select></label>
               <label class="sf-checkbox"><input id="in-stock" type="checkbox"> Confirmed in stock</label>
               <button class="sf-reset" id="store-reset" type="button" hidden>Clear filters</button>
@@ -133,12 +133,23 @@
             <noscript><p><a href="products/index.html">Browse the product directory</a> or <a href="tel:+233502113175">call the pharmacy</a> for availability.</p></noscript>
           </div>
           <aside class="sf-basket" id="basket" aria-labelledby="basket-title">
-            <h2 id="basket-title"><span aria-hidden="true">▤</span> Pickup basket</h2>
+            <h2 id="basket-title"><span aria-hidden="true">▤</span> Order basket</h2>
+            <fieldset class="sf-fulfillment">
+              <legend>How would you like your order?</legend>
+              <label><input type="radio" name="fulfillment" id="fulfillment-pickup" value="pickup" checked> Branch pickup</label>
+              <label><input type="radio" name="fulfillment" id="fulfillment-delivery" value="delivery"> <span>Delivery</span></label>
+            </fieldset>
+            <div class="sf-delivery" id="delivery-info" hidden>
+              <label for="delivery-area">Town or neighbourhood</label>
+              <input id="delivery-area" type="text" maxlength="70" list="delivery-zones" aria-describedby="delivery-status" placeholder="Enter your area">
+              <datalist id="delivery-zones"></datalist>
+              <p class="sf-note" id="delivery-status" role="status"></p>
+            </div>
             <p id="bag-status" role="status">Your basket is empty.</p>
             <ul class="sf-bag-list" id="bag"></ul>
             <p class="sf-price" id="total" hidden></p>
             <a class="sf-action" id="submit-request" rel="noreferrer" hidden>Continue to WhatsApp <span aria-hidden="true">↗</span></a>
-            <p class="sf-note">The branch confirms your request, stock and price before pickup.</p>
+            <p class="sf-note" id="order-note">The branch confirms your request, stock and price before pickup.</p>
             <div class="sf-basket-help"><strong>Need help finding an item?</strong><a href="tel:+233502113175">Call 050 211 3175</a></div>
           </aside>
         </div>

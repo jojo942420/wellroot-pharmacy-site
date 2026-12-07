@@ -7,8 +7,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>Owner Dashboard | Dek450 Pharmacy</title>
   <link rel="icon" href="../assets/brand/dek450-mortar-and-pestle.png" type="image/png">
-  <link rel="stylesheet" href="../shop/commerce.css">
-  <script type="module" src="owner.js"></script>
+  <link rel="stylesheet" href="../shop/commerce.css?v=2">
+  <script type="module" src="owner.js?v=2"></script>
 </head>
 <body>
   <header><nav class="wrap" aria-label="Owner navigation">
@@ -18,7 +18,7 @@
   <main class="wrap">
     <section class="hero owner-hero">
       <h1>Owner dashboard</h1>
-      <p>Update retail prices and branch stock. Publish changes through the Dek450 website’s GitHub repository using a GitHub account with write access.</p>
+      <p>Update retail prices, branch stock and delivery settings. Publish changes through the Dek450 website’s GitHub repository using a GitHub account with write access.</p>
     </section>
     <div class="metrics" aria-label="Catalogue summary">
       <p class="panel"><strong id="item-count">–</strong>Catalogue items</p>
@@ -31,6 +31,11 @@
       <p class="secondary">Blank means unconfirmed. Enter only quantities you want to publish. A quantity of zero is displayed as out of stock. Pickup requests are enabled only for eligible non-medicine retail products.</p>
       <p id="owner-status" role="status">Loading catalogue…</p>
       <div id="editor"></div>
+    </section>
+    <section class="panel publish-panel" aria-labelledby="delivery-title">
+      <h2 id="delivery-title">Branch delivery settings</h2>
+      <p class="secondary">Leave the fee blank for quotes. Enter coverage areas separated by commas, or leave them blank so the branch can confirm coverage with each customer.</p>
+      <div class="owner-delivery" id="delivery-settings"></div>
     </section>
     <section class="panel publish-panel" aria-labelledby="publish-title">
       <h2 id="publish-title"><span aria-hidden="true">✓</span> Publish updates</h2>

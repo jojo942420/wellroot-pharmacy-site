@@ -103,3 +103,12 @@
   .sf-product h3 { font-size: .95rem; }
   .sf-route-header nav { gap: .4rem .65rem; }
 }
+
+.sf-fulfillment { margin: 0 0 .72rem; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: .55rem; }
+.sf-fulfillment legend { padding-inline: .25rem; font-weight: 700; font-size: .87rem; }
+.sf-fulfillment label { display: flex; align-items: center; gap: .44rem; min-height: 34px; }
+.sf-fulfillment input { accent-color: var(--green); }
+.sf-fulfillment label:has(input:disabled) { color: var(--muted); }
+.sf-delivery { margin-bottom: .7rem; }
+.sf-delivery label { display: block; margin-bottom: .25rem; font-weight: 700; }
+.sf-delivery input { width: 100%; min-height: 42px; padding: .4rem .55rem; border: 1px solid #849a8b; border-radius: .45rem; color: var(--dark); background: white; }
