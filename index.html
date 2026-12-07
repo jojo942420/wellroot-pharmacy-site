@@ -75,8 +75,8 @@
   <link rel="icon" href="assets/brand/dek450-mortar-and-pestle.png" type="image/png">
   <link rel="preload" href="assets/fonts/atkinson-next-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="pharmacy.css?v=atkinson">
-  <link rel="stylesheet" href="shop/storefront.css?v=3">
-  <script type="module" src="shop/shop.js?v=3"></script>
+  <link rel="stylesheet" href="shop/storefront.css?v=4">
+  <script type="module" src="shop/shop.js?v=4"></script>
 </head>
 <body>
   <a class="skip-link" href="#top">Skip to main content</a>
@@ -84,7 +84,7 @@
     <a class="brand" href="#top" aria-label="Dek450 Pharmacy home"><span class="brand-mark"><img class="dek-logo-mark" src="assets/brand/dek450-mortar-and-pestle.png" alt="" width="64" height="64"></span><span>Dek450<span class="brand-sub">PHARMACY LIMITED</span></span></a>
     <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
     <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
-      <a href="#store-grid">Shop</a><a href="#products">Product showcase</a><a href="pharmacy-locations.html">Branches</a><a href="#assistant">Ask Dek450</a><a class="nav-cta" href="#basket"><span aria-hidden="true">▤</span> Order basket</a>
+      <a href="#store-grid">Shop</a><a href="#products">Product showcase</a><a href="pharmacy-locations.html">Branches</a><a href="#assistant">Ask Dek450</a><a class="nav-cta" href="#basket"><span class="sf-icon sf-icon-shopping-cart" aria-hidden="true"></span> Order basket</a>
     </nav>
   </header>
   <main id="top" tabindex="-1">
@@ -94,7 +94,7 @@
           <p class="sf-kicker">Dek450 Pharmacy · Klagon &amp; Tamale</p>
           <h1 id="store-title">Shop pharmacy essentials<span>.</span></h1>
           <p class="sf-intro">Explore skincare, vitamins, wellness and everyday care. Check branch stock, then choose pickup or request delivery for eligible items.</p>
-          <label class="sf-search" for="search"><span class="visually-hidden">Search the store</span><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search products, brands or ingredients"></label>
+          <label class="sf-search" for="search"><span class="visually-hidden">Search the store</span><span class="sf-icon sf-icon-search" aria-hidden="true"></span><input id="search" type="search" placeholder="Search products, brands or ingredients"></label>
           <div class="sf-hero-actions">
             <a href="#store-grid">Browse all products <span aria-hidden="true">↓</span></a>
             <a href="pharmacy-locations.html">Find a branch</a>
@@ -103,25 +103,25 @@
         <div class="sf-hero-photo"><img src="assets/shop/pharmacy-shelves.webp" width="640" height="368" alt="Skincare and personal care products on pharmacy shelves" fetchpriority="high"></div>
       </section>
       <nav class="sf-categories" aria-label="Shop categories">
-        <a href="shop/?category=Skin%20%26%20body%20care#store-grid" data-store-category="Skin &amp; body care"><span aria-hidden="true">✦</span>Skin &amp; body</a>
-        <a href="shop/?category=Vitamins#store-grid" data-store-category="Vitamins"><span aria-hidden="true">◈</span>Vitamins</a>
-        <a href="shop/?category=Other%20supplements#store-grid" data-store-category="Other supplements"><span aria-hidden="true">✚</span>Supplements</a>
-        <a href="shop/?category=Probiotics#store-grid" data-store-category="Probiotics"><span aria-hidden="true">●</span>Probiotics</a>
-        <a href="shop/?category=Women%E2%80%99s%20%26%20men%E2%80%99s%20wellness#store-grid" data-store-category="Women’s &amp; men’s wellness"><span aria-hidden="true">♡</span>Wellness</a>
-        <a href="shop/?category=Oral%20care#store-grid" data-store-category="Oral care"><span aria-hidden="true">◍</span>Oral care</a>
-        <a href="shop/?category=Home%20fragrance#store-grid" data-store-category="Home fragrance"><span aria-hidden="true">◇</span>Home fragrance</a>
+        <a href="shop/?category=Skin%20%26%20body%20care#store-grid" data-store-category="Skin &amp; body care"><span class="sf-icon sf-icon-sparkles" aria-hidden="true"></span>Skin &amp; body</a>
+        <a href="shop/?category=Vitamins#store-grid" data-store-category="Vitamins"><span class="sf-icon sf-icon-pill" aria-hidden="true"></span>Vitamins</a>
+        <a href="shop/?category=Other%20supplements#store-grid" data-store-category="Other supplements"><span class="sf-icon sf-icon-leaf" aria-hidden="true"></span>Supplements</a>
+        <a href="shop/?category=Probiotics#store-grid" data-store-category="Probiotics"><span class="sf-icon sf-icon-heart-pulse" aria-hidden="true"></span>Probiotics</a>
+        <a href="shop/?category=Women%E2%80%99s%20%26%20men%E2%80%99s%20wellness#store-grid" data-store-category="Women’s &amp; men’s wellness"><span class="sf-icon sf-icon-heart-pulse" aria-hidden="true"></span>Wellness</a>
+        <a href="shop/?category=Oral%20care#store-grid" data-store-category="Oral care"><span class="sf-icon sf-icon-smile" aria-hidden="true"></span>Oral care</a>
+        <a href="shop/?category=Home%20fragrance#store-grid" data-store-category="Home fragrance"><span class="sf-icon sf-icon-flower-2" aria-hidden="true"></span>Home fragrance</a>
       </nav>
       <section class="sf-store" id="store-grid" aria-labelledby="browse-title">
         <div class="sf-shop-heading">
           <div><h2 id="browse-title" tabindex="-1">Browse the store</h2><p id="result" role="status">Loading products…</p></div>
-          <a class="sf-basket-link" href="#basket"><span aria-hidden="true">▤</span> Basket <span id="basket-count">0</span></a>
+          <a class="sf-basket-link" href="#basket"><span class="sf-icon sf-icon-shopping-cart" aria-hidden="true"></span> Basket <span id="basket-count">0</span></a>
         </div>
         <div class="sf-layout">
           <div>
             <div class="sf-controls" aria-label="Filter and sort products">
               <label>Category<select id="category"><option value="">All categories</option></select></label>
               <label>Branch<select id="branch"><option value="klagon">Klagon, Tema</option><option value="tamale">Tamale</option></select></label>
-              <label>Sort by<select id="sort"><option value="">Catalogue order</option><option value="name">Name A–Z</option><option value="stock">In stock first</option></select></label>
+              <label>Sort by<select id="sort"><option value="">Catalogue order</option><option value="name">Name A–Z</option><option value="stock">In stock first</option><option value="price">Price, low to high</option></select></label>
               <label class="sf-checkbox"><input id="in-stock" type="checkbox"> Confirmed in stock</label>
               <button class="sf-reset" id="store-reset" type="button" hidden>Clear filters</button>
             </div>
@@ -131,11 +131,11 @@
             <noscript><p><a href="products/index.html">Browse the product directory</a> or <a href="tel:+233502113175">call the pharmacy</a> for availability.</p></noscript>
           </div>
           <aside class="sf-basket" id="basket" aria-labelledby="basket-title">
-            <h2 id="basket-title"><span aria-hidden="true">▤</span> Order basket</h2>
+            <h2 id="basket-title" tabindex="-1"><span class="sf-icon sf-icon-shopping-cart" aria-hidden="true"></span> Order basket</h2>
             <fieldset class="sf-fulfillment">
               <legend>How would you like your order?</legend>
-              <label><input type="radio" name="fulfillment" id="fulfillment-pickup" value="pickup" checked> Branch pickup</label>
-              <label><input type="radio" name="fulfillment" id="fulfillment-delivery" value="delivery"> <span>Delivery</span></label>
+              <label><input type="radio" name="fulfillment" id="fulfillment-pickup" value="pickup" checked> <span class="sf-icon sf-icon-store" aria-hidden="true"></span> Branch pickup</label>
+              <label><input type="radio" name="fulfillment" id="fulfillment-delivery" value="delivery"> <span class="sf-icon sf-icon-truck" aria-hidden="true"></span> <span id="delivery-choice-label">Delivery</span></label>
             </fieldset>
             <div class="sf-delivery" id="delivery-info" hidden>
               <label for="delivery-area">Town or neighbourhood</label>
@@ -143,12 +143,16 @@
               <datalist id="delivery-zones"></datalist>
               <p class="sf-note" id="delivery-status" role="status"></p>
             </div>
-            <p id="bag-status" role="status">Your basket is empty.</p>
+            <p class="sf-bag-status" id="bag-status" role="status">Your basket is empty.</p>
             <ul class="sf-bag-list" id="bag"></ul>
-            <p class="sf-price" id="total" hidden></p>
-            <a class="sf-action" id="submit-request" rel="noreferrer" hidden>Continue to WhatsApp <span aria-hidden="true">↗</span></a>
+            <dl class="sf-summary" id="order-summary" aria-label="Order cost" aria-live="polite" hidden>
+              <div><dt>Items subtotal</dt><dd id="subtotal"></dd></div>
+              <div id="delivery-fee-row" hidden><dt>Delivery fee</dt><dd id="delivery-fee"></dd></div>
+              <div class="sf-summary-total"><dt>Estimated total</dt><dd id="total"></dd></div>
+            </dl>
+            <button class="sf-action sf-checkout" id="submit-request" type="button" disabled><span class="sf-icon sf-icon-receipt-text" aria-hidden="true"></span> Checkout on WhatsApp</button>
             <p class="sf-note" id="order-note">The branch confirms your request, stock and price before pickup.</p>
-            <div class="sf-basket-help"><strong>Need help finding an item?</strong><a href="tel:+233502113175">Call 050 211 3175</a></div>
+            <div class="sf-basket-help"><strong>Need help finding an item?</strong><a href="tel:+233502113175"><span class="sf-icon sf-icon-phone" aria-hidden="true"></span> Call 050 211 3175</a></div>
           </aside>
         </div>
       </section>

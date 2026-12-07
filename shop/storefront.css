@@ -1,3 +1,21 @@
+.sf-icon {
+  display: inline-block; width: 1.15rem; height: 1.15rem; flex: none;
+  background: currentColor; mask: var(--sf-icon) center / contain no-repeat;
+}
+.sf-icon-shopping-cart { --sf-icon: url("icons/shopping-cart.png"); }
+.sf-icon-receipt-text { --sf-icon: url("icons/receipt-text.png"); }
+.sf-icon-truck { --sf-icon: url("icons/truck.png"); }
+.sf-icon-store { --sf-icon: url("icons/store.png"); }
+.sf-icon-search { --sf-icon: url("icons/search.png"); }
+.sf-icon-phone { --sf-icon: url("icons/phone.png"); }
+.sf-icon-package { --sf-icon: url("icons/package.png"); }
+.sf-icon-sparkles { --sf-icon: url("icons/sparkles.png"); }
+.sf-icon-pill { --sf-icon: url("icons/pill.png"); }
+.sf-icon-leaf { --sf-icon: url("icons/leaf.png"); }
+.sf-icon-heart-pulse { --sf-icon: url("icons/heart-pulse.png"); }
+.sf-icon-smile { --sf-icon: url("icons/smile.png"); }
+.sf-icon-flower-2 { --sf-icon: url("icons/flower-2.png"); }
+
 .sf, .sf-route-header nav, .sf-route-footer {
   width: min(1320px, calc(100% - clamp(26px, 8vw, 112px)));
   margin-inline: auto;
@@ -18,7 +36,7 @@
   display: flex; align-items: center; gap: .55rem; min-height: 48px;
   background: #fff; border: 1px solid #8fa595; border-radius: .7rem; padding-inline: .8rem;
 }
-.sf-search > span[aria-hidden] { color: var(--green); font-size: 1.55rem; line-height: 1; }
+.sf-search .sf-icon { color: var(--green); width: 1.35rem; height: 1.35rem; }
 .sf-search:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sf-search input { flex: 1; min-width: 0; width: 100%; border: 0; outline: none; background: transparent; color: var(--ink); }
 .sf-search input:focus-visible { outline: none; }
@@ -31,7 +49,7 @@
   color: var(--dark); background: white; border: 1px solid #d6e0d3; border-radius: .65rem; font-weight: 700;
 }
 .sf-categories a:hover, .sf-categories a[aria-current] { background: #e0ebdf; border-color: #527e65; }
-.sf-categories span { color: #326d50; font-size: 1.08rem; }
+.sf-categories .sf-icon { color: #326d50; width: 1.2rem; height: 1.2rem; }
 .sf-shop-heading { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
 .sf-shop-heading { margin-bottom: .9rem; }
 .sf-shop-heading h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
@@ -58,9 +76,26 @@
 .sf-product h3 a { text-decoration: none; }
 .sf-product h3 a:hover { text-decoration: underline; text-underline-offset: .16em; }
 .sf-price { font-weight: 750; color: var(--dark); }
-.sf-stock { font-size: .8rem; color: #4e6258; }
+.sf-stock { display: flex; align-items: center; gap: .32rem; font-size: .82rem; color: #4e6258; }
+.sf-stock .sf-icon { width: .94rem; height: .94rem; }
 .sf-stock[data-confirmed="true"] { color: #1c6143; font-weight: 720; }
-.sf-card-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .4rem; margin-top: auto; padding-top: .35rem; }
+.sf-card-actions {
+  display: flex; align-items: center; justify-content: space-between; align-self: stretch; gap: .35rem;
+  margin-top: auto; padding: .55rem .52rem; border-radius: .62rem; background: #edf4e9;
+}
+.sf-unit-price { display: flex; align-items: baseline; flex-wrap: wrap; font-size: clamp(1.05rem, 2vw, 1.4rem); line-height: 1; font-weight: 800; color: #153d2f; }
+.sf-unit-price, .sf-summary dd, .sf-line-total, .sf-stepper-count { font-variant-numeric: tabular-nums; }
+.sf-currency { margin-inline-end: .18em; font-size: .67em; font-weight: 740; }
+.sf-price-pending { color: #36584a; font-size: .86rem; font-weight: 690; line-height: 1.16; }
+.sf-add, .sf-enquire {
+  display: inline-grid; place-items: center; flex: 0 0 42px; width: 42px; min-height: 42px; padding: 0;
+  border-radius: .48rem; border: 1px solid #2a6f51; color: white; background: #215c45; line-height: 1;
+}
+.sf-add { font-size: 1.65rem; font-weight: 650; }
+.sf-add:hover:not(:disabled) { background: #174733; }
+.sf-add:disabled { background: #e0e9df; border-color: #c1d0c2; color: #58715f; cursor: default; }
+.sf-enquire { color: #246247; background: #fff; }
+.sf-enquire:hover { background: #e1ede0; }
 .sf-action, .sf-more {
   min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
   padding: .45rem .72rem; border: 1px solid var(--dark); border-radius: .5rem; background: var(--dark);
@@ -77,8 +112,21 @@
 .sf-basket .sf-note { margin-block: .65rem; }
 .sf-basket-help { display: grid; gap: .2rem; border-top: 1px solid var(--line); padding-top: .63rem; font-size: .9rem; }
 .sf-bag-list { margin: 0; padding: 0; list-style: none; }
-.sf-bag-list li { display: flex; justify-content: space-between; gap: .5rem; align-items: center; border-top: 1px solid var(--line); padding-block: .45rem; }
-.sf-bag-list button { color: var(--green); border: 1px solid #9eafa3; border-radius: .4rem; background: #fff; min-height: 36px; }
+.sf-bag-item { display: grid; gap: .4rem; border-top: 1px solid var(--line); padding-block: .58rem; }
+.sf-bag-info { display: grid; gap: .12rem; }
+.sf-bag-amounts { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
+.sf-stepper { display: inline-grid; grid-template-columns: 40px minmax(25px, auto) 40px; align-items: center; text-align: center; }
+.sf-stepper button { color: var(--green); border: 1px solid #9eafa3; border-radius: .4rem; background: #fff; min-height: 40px; font-size: 1.2rem; }
+.sf-stepper button:hover:not(:disabled) { background: #eaf0e8; }
+.sf-stepper button:disabled { opacity: .45; cursor: default; }
+.sf-summary { display: grid; gap: .4rem; margin: .55rem 0 .8rem; padding: .7rem; border: 1px solid #d7e5d7; border-radius: .65rem; background: #f1f6ed; }
+.sf-summary > div { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; font-size: .9rem; }
+.sf-summary dd { margin: 0; text-align: right; }
+.sf-summary .sf-summary-total { padding-top: .35rem; border-top: 1px solid #ccdccc; font-weight: 780; color: var(--dark); }
+.sf-checkout { width: 100%; min-height: 46px; margin-top: .5rem; }
+.sf-checkout:disabled { background: #e7eee6; border-color: #d3dfd2; color: #4b6355; cursor: default; }
+.sf-basket-help a { display: inline-flex; align-items: center; gap: .35rem; }
+.sf-bag-status { margin-bottom: .48rem; }
 .sf-route-header { background: #fff; border-bottom: 1px solid var(--line); }
 .sf-route-header nav, .sf-route-footer { display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; padding-block: .6rem; }
 .sf-route-header nav .brand { margin-right: auto; }

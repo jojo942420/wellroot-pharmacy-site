@@ -1,4 +1,4 @@
-import { canRequest, deliveryAreaStatus, loadCatalogue, matches, money, node, orderRequest } from './model.js?v=2';
+import { branches, canRequest, deliveryAreaStatus, loadCatalogue, matches, money, node, orderRequest } from './model.js?v=2';
 
 const byId = id => document.getElementById(id);
 const search = byId('search');
@@ -31,6 +31,26 @@ function loadBasket() {
 function init({ items, entries, delivery }) {
   let order = { lines: [], subtotal: 0 };
   const format = pesewas => money.format(pesewas / 100);
+  const publishedPrice = item => item.retailPickup ? entries.get(item.id).pricePesewas : null;
+  let checkoutUrl = null;
+  submit.addEventListener('click', () => {
+    if (checkoutUrl) location.assign(checkoutUrl);
+  });
+
+  function icon(name) {
+    const el = node('span', '', 'sf-icon sf-icon-' + name);
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+  }
+
+  function priceDisplay(pesewas) {
+    if (pesewas === null) return node('span', 'Price on enquiry', 'sf-price-pending');
+    const price = node('span', '', 'sf-unit-price');
+    for (const part of money.formatToParts(pesewas / 100)) {
+      price.append(node('span', part.value, part.type === 'currency' ? 'sf-currency' : ''));
+    }
+    return price;
+  }
 
   function renderOrder() {
     const where = branch.value;
@@ -49,24 +69,21 @@ function init({ items, entries, delivery }) {
     if (shipping && area.value.trim() && warning) area.setAttribute('aria-invalid', 'true');
     else area.removeAttribute('aria-invalid');
 
-    const totalLabel = byId('total');
-    totalLabel.hidden = !order.lines.length;
-    if (order.lines.length) {
-      totalLabel.textContent = shipping && !warning && settings.feePesewas !== null
-        ? 'Estimated total: ' + format(order.subtotal + settings.feePesewas)
-        : 'Estimated subtotal: ' + format(order.subtotal);
-    }
-    const link = orderRequest({ method: shipping ? 'delivery' : 'pickup', branch: where, area: area.value,
+    const deliveryFee = shipping ? (warning ? null : settings.feePesewas) : 0;
+    byId('order-summary').hidden = !order.lines.length;
+    byId('subtotal').textContent = format(order.subtotal);
+    byId('delivery-fee-row').hidden = !shipping;
+    byId('delivery-fee').textContent = deliveryFee === null ? (warning ? 'Enter a covered area' : 'Quote on WhatsApp') : format(deliveryFee);
+    byId('total').textContent = deliveryFee === null ? 'Awaiting delivery fee' : format(order.subtotal + deliveryFee);
+    checkoutUrl = orderRequest({ method: shipping ? 'delivery' : 'pickup', branch: where, area: area.value,
       delivery: settings, ...order });
-    submit.hidden = !link;
-    if (link) submit.href = link;
-    else submit.removeAttribute('href');
+    submit.disabled = !checkoutUrl;
   }
 
   function updateDeliveryOptions() {
     const settings = delivery[branch.value];
     deliveryChoice.disabled = !settings.enabled;
-    const label = deliveryChoice.parentElement.querySelector('span');
+    const label = byId('delivery-choice-label');
     label.textContent = settings.enabled ? 'Delivery' : 'Delivery unavailable from this branch';
     byId('delivery-zones').replaceChildren(...settings.areas.map(name => {
       const option = node('option');
@@ -87,13 +104,14 @@ function init({ items, entries, delivery }) {
   const requestedCategory = query.get('category');
   if ([...category.options].some(option => option.value === requestedCategory)) category.value = requestedCategory;
 
-  function renderBasket() {
+  function renderBasket(focusItem, focusStep) {
     const where = branch.value;
     let total = 0;
     let quantity = 0;
     let removed = false;
     bag.replaceChildren();
     const lines = [];
+    let focusButton;
     for (const [id, count] of basket) {
       const item = byProduct.get(id);
       const entry = entries.get(id);
@@ -108,16 +126,30 @@ function init({ items, entries, delivery }) {
       total += accepted * entry.pricePesewas;
       quantity += accepted;
       lines.push(accepted + ' × ' + item.name + ' at ' + money.format(entry.pricePesewas / 100));
-      const li = node('li');
-      li.append(node('span', accepted + ' × ' + item.name));
-      const remove = node('button', 'Remove');
-      remove.setAttribute('aria-label', 'Remove one ' + item.name);
-      remove.addEventListener('click', () => {
-        if (accepted === 1) basket.delete(id);
-        else basket.set(id, accepted - 1);
-        renderBasket();
-      });
-      li.append(remove);
+      const li = node('li', '', 'sf-bag-item');
+      const info = node('div', '', 'sf-bag-info');
+      info.append(node('strong', item.name), node('span', format(entry.pricePesewas) + ' each', 'sf-note'));
+      const quantityControls = node('div', '', 'sf-stepper');
+      quantityControls.setAttribute('role', 'group');
+      quantityControls.setAttribute('aria-label', 'Quantity for ' + item.name);
+      for (const step of [-1, 1]) {
+        const button = node('button', step < 0 ? '−' : '+');
+        button.type = 'button';
+        button.setAttribute('aria-label', (step < 0 ? 'Remove one ' : 'Add one ') + item.name);
+        button.disabled = step > 0 && accepted >= Math.min(entry.stock[where], 10);
+        button.addEventListener('click', () => {
+          const next = accepted + step;
+          if (next) basket.set(id, next);
+          else basket.delete(id);
+          renderBasket(id, step);
+        });
+        if (id === focusItem && !button.disabled && (!focusButton || step === focusStep)) focusButton = button;
+        quantityControls.append(button);
+        if (step < 0) quantityControls.append(node('span', String(accepted), 'sf-stepper-count'));
+      }
+      const amounts = node('div', '', 'sf-bag-amounts');
+      amounts.append(quantityControls, node('strong', format(accepted * entry.pricePesewas), 'sf-line-total'));
+      li.append(info, amounts);
       bag.append(li);
     }
     try { sessionStorage.setItem(storageKey, JSON.stringify([...basket])); } catch {}
@@ -126,6 +158,7 @@ function init({ items, entries, delivery }) {
     byId('basket-count').textContent = quantity;
     order = { lines, subtotal: total };
     renderOrder();
+    if (focusItem) (focusButton || byId('basket-title')).focus();
   }
 
   function card(item) {
@@ -152,16 +185,18 @@ function init({ items, entries, delivery }) {
     title.append(details);
     body.append(node('p', item.category, 'sf-product-group'), title);
     const label = available === null ? 'Check branch stock' : available ? 'In stock at this branch' : 'Out of stock at this branch';
-    const stock = node('p', label, 'sf-stock');
+    const stock = node('p', '', 'sf-stock');
+    stock.append(icon('package'), node('span', label));
     if (available > 0) stock.dataset.confirmed = 'true';
     body.append(stock);
-    if (item.retailPickup && entry.pricePesewas !== null) {
-      body.append(node('p', money.format(entry.pricePesewas / 100), 'sf-price'));
-    }
     const actions = node('div', '', 'sf-card-actions');
-    if (canRequest(item, entry, branch.value)) {
-      const add = node('button', '＋ Add to basket', 'sf-action');
-      add.setAttribute('aria-label', 'Add ' + item.name + ' to your basket');
+    actions.append(priceDisplay(publishedPrice(item)));
+    if (item.retailPickup) {
+      const add = node('button', '+', 'sf-add');
+      add.type = 'button';
+      add.disabled = !canRequest(item, entry, branch.value);
+      add.title = add.disabled ? 'Available once the branch confirms price and stock' : 'Add to cart';
+      add.setAttribute('aria-label', 'Add ' + item.name + ' to cart');
       add.addEventListener('click', () => {
         const count = basket.get(item.id) || 0;
         if (count >= Math.min(available, 10)) {
@@ -173,9 +208,11 @@ function init({ items, entries, delivery }) {
       });
       actions.append(add);
     } else {
-      const call = node('a', 'Call to enquire', 'sf-action sf-outline');
+      const call = node('a', '', 'sf-enquire');
       call.href = 'tel:+233502113175';
+      call.title = 'Call to enquire';
       call.setAttribute('aria-label', 'Call to enquire about ' + item.name);
+      call.append(icon('phone'));
       actions.append(call);
     }
     body.append(actions);
@@ -189,6 +226,8 @@ function init({ items, entries, delivery }) {
       && (!onlyStock.checked || available(item)) && matches(item, search.value));
     if (sort.value === 'name') found.sort((a, b) => a.name.localeCompare(b.name, 'en-GH'));
     if (sort.value === 'stock') found.sort((a, b) => Number(available(b)) - Number(available(a)));
+    if (sort.value === 'price') found.sort((a, b) =>
+      (publishedPrice(a) ?? Number.MAX_SAFE_INTEGER) - (publishedPrice(b) ?? Number.MAX_SAFE_INTEGER));
     const first = append ? grid.children.length : 0;
     const cards = found.slice(first, visibleCount).map(card);
     if (append) grid.append(...cards);
