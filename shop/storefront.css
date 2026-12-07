@@ -9,7 +9,7 @@
 }
 .sf-hero-copy { padding: clamp(19px, 4vw, 60px); }
 .sf-kicker { font-size: .84rem; font-weight: 750; letter-spacing: .045em; color: #365d4a; }
-.sf-hero h1 { margin: .33rem 0 .6rem; font: 400 clamp(2.2rem, 5.4vw, 5.55rem)/.97 var(--display); letter-spacing: -.055em; max-width: 11ch; }
+.sf-hero h1 { margin: .33rem 0 .6rem; font: 680 clamp(2.2rem, 5.1vw, 5.25rem)/1.04 var(--display); letter-spacing: -.035em; max-width: 11ch; }
 .sf-hero h1 span { color: #407c59; }
 .sf-intro { margin-block-end: 1.1rem; max-width: 50ch; color: #354f43; line-height: 1.38; }
 .sf-hero-photo { position: relative; min-height: 250px; background: #d9e1d2; }

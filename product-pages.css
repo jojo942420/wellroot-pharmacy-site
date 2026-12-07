@@ -1,7 +1,9 @@
+@import url("assets/fonts/typography.css");
+
 :root {
   color: #19352d;
   background: #f6f7f2;
-  font: 1rem/1.65 system-ui, sans-serif;
+  font: 1rem/1.65 var(--dek-font);
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }

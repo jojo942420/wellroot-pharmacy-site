@@ -1,3 +1,5 @@
+@import url("assets/fonts/typography.css");
+
 :root {
   color-scheme: light;
   --paper: #f8f7f2;
@@ -12,8 +14,8 @@
   --card-radius: 24px;
   --pill-radius: 999px;
   --card-shadow: 0 6px 22px #1c442411;
-  --sans: "Source Sans 3", "Segoe UI", sans-serif;
-  --display: "Baskervville", Georgia, "Times New Roman", serif;
+  --sans: var(--dek-font);
+  --display: var(--dek-font);
   --gutter: max(24px, min(6vw, 88px), calc((100% - 1280px) / 2));
   --space: clamp(52px, 7vw, 96px);
   font: 400 16px/1.55 var(--sans);
@@ -31,7 +33,7 @@ button { cursor: pointer; }
 img { display: block; max-width: 100%; }
 figure { margin: 0; }
 h1, h2, h3, p { margin: 0; }
-h2 { font: 400 clamp(34px, 4.1vw, 56px)/1.06 var(--display); letter-spacing: -.035em; }
+h2 { font: 650 clamp(34px, 4.1vw, 56px)/1.12 var(--display); letter-spacing: -.025em; }
 h3 { font-size: 21px; line-height: 1.16; }
 .visually-hidden, .skip-link:not(:focus) {
   position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
