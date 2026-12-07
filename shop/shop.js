@@ -19,6 +19,19 @@ const pickupChoice = byId('fulfillment-pickup');
 const area = byId('delivery-area');
 const storageKey = 'dek450-pickup-basket-v1';
 
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const activeFeedback = new WeakMap();
+
+function animateFeedback(element, keyframes, duration = 240) {
+  if (reducedMotion?.matches || typeof element?.animate !== 'function') return;
+  activeFeedback.get(element)?.cancel();
+  activeFeedback.set(element, element.animate(keyframes, {
+    duration,
+    easing: 'cubic-bezier(.2, .7, .25, 1)',
+  }));
+}
+
+
 function loadBasket() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(storageKey));
@@ -30,6 +43,7 @@ function loadBasket() {
 
 function init({ items, entries, delivery }) {
   let order = { lines: [], subtotal: 0 };
+  let previousQuantity = null;
   const format = pesewas => money.format(pesewas / 100);
   const publishedPrice = item => item.retailPickup ? entries.get(item.id).pricePesewas : null;
   let checkoutUrl = null;
@@ -74,7 +88,12 @@ function init({ items, entries, delivery }) {
     byId('subtotal').textContent = format(order.subtotal);
     byId('delivery-fee-row').hidden = !shipping;
     byId('delivery-fee').textContent = deliveryFee === null ? (warning ? 'Enter a covered area' : 'Quote on WhatsApp') : format(deliveryFee);
-    byId('total').textContent = deliveryFee === null ? 'Awaiting delivery fee' : format(order.subtotal + deliveryFee);
+    const amount = byId('total');
+    const amountText = deliveryFee === null ? 'Awaiting delivery fee' : format(order.subtotal + deliveryFee);
+    if (amount.textContent !== amountText && order.lines.length) {
+      animateFeedback(amount, [{ opacity: .68, translate: '0 3px' }, { opacity: 1, translate: '0 0' }], 220);
+    }
+    amount.textContent = amountText;
     checkoutUrl = orderRequest({ method: shipping ? 'delivery' : 'pickup', branch: where, area: area.value,
       delivery: settings, ...order });
     submit.disabled = !checkoutUrl;
@@ -112,6 +131,7 @@ function init({ items, entries, delivery }) {
     bag.replaceChildren();
     const lines = [];
     let focusButton;
+    let changedCount;
     for (const [id, count] of basket) {
       const item = byProduct.get(id);
       const entry = entries.get(id);
@@ -145,7 +165,11 @@ function init({ items, entries, delivery }) {
         });
         if (id === focusItem && !button.disabled && (!focusButton || step === focusStep)) focusButton = button;
         quantityControls.append(button);
-        if (step < 0) quantityControls.append(node('span', String(accepted), 'sf-stepper-count'));
+        if (step < 0) {
+          const countLabel = node('span', String(accepted), 'sf-stepper-count');
+          if (id === focusItem) changedCount = countLabel;
+          quantityControls.append(countLabel);
+        }
       }
       const amounts = node('div', '', 'sf-bag-amounts');
       amounts.append(quantityControls, node('strong', format(accepted * entry.pricePesewas), 'sf-line-total'));
@@ -155,7 +179,13 @@ function init({ items, entries, delivery }) {
     try { sessionStorage.setItem(storageKey, JSON.stringify([...basket])); } catch {}
     byId('bag-status').textContent = removed ? 'Basket adjusted for availability at this branch.'
       : (lines.length ? 'Selected branch: ' + branches[where] : 'Your basket is empty.');
-    byId('basket-count').textContent = quantity;
+    const basketCount = byId('basket-count');
+    basketCount.textContent = quantity;
+    if (previousQuantity !== null && previousQuantity !== quantity) {
+      animateFeedback(basketCount, [{ scale: 1 }, { scale: 1.18, offset: .4 }, { scale: 1 }]);
+      animateFeedback(changedCount, [{ scale: .88 }, { scale: 1 }], 180);
+    }
+    previousQuantity = quantity;
     order = { lines, subtotal: total };
     renderOrder();
     if (focusItem) (focusButton || byId('basket-title')).focus();
@@ -205,6 +235,8 @@ function init({ items, entries, delivery }) {
         }
         basket.set(item.id, count + 1);
         renderBasket();
+        byId('bag-status').textContent = 'Added ' + item.name + ' to your cart.';
+        animateFeedback(add, [{ scale: 1 }, { scale: .91, offset: .35 }, { scale: 1 }], 210);
       });
       actions.append(add);
     } else {
@@ -220,7 +252,7 @@ function init({ items, entries, delivery }) {
     return el;
   }
 
-  function renderProducts({ append = false } = {}) {
+  function renderProducts({ append = false, entrance = false } = {}) {
     const available = item => entries.get(item.id).stock[branch.value] > 0;
     const found = items.filter(item => (!category.value || item.category === category.value)
       && (!onlyStock.checked || available(item)) && matches(item, search.value));
@@ -229,7 +261,14 @@ function init({ items, entries, delivery }) {
     if (sort.value === 'price') found.sort((a, b) =>
       (publishedPrice(a) ?? Number.MAX_SAFE_INTEGER) - (publishedPrice(b) ?? Number.MAX_SAFE_INTEGER));
     const first = append ? grid.children.length : 0;
-    const cards = found.slice(first, visibleCount).map(card);
+    const cards = found.slice(first, visibleCount).map((item, index) => {
+      const element = card(item);
+      if (entrance || append) {
+        element.classList.add('sf-arrive');
+        element.style.setProperty('--sf-index', index);
+      }
+      return element;
+    });
     if (append) grid.append(...cards);
     else grid.replaceChildren(...cards);
     const showing = Math.min(visibleCount, found.length);
@@ -284,7 +323,7 @@ function init({ items, entries, delivery }) {
 
   updateDeliveryOptions();
   renderBasket();
-  renderProducts();
+  renderProducts({ entrance: true });
 }
 
 const showcase = document.querySelector('#products.sf-showcase details');

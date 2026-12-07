@@ -1,0 +1,52 @@
+/* Transitions reinforce navigation and cart actions without delaying interaction. */
+@media (prefers-reduced-motion: no-preference) {
+  :root { --dek-motion-ease: cubic-bezier(.2, .7, .25, 1); }
+
+  @keyframes dek-arrive {
+    from { opacity: .88; translate: 0 7px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes dek-image-arrive {
+    from { scale: 1.025; }
+    to { scale: 1; }
+  }
+  @keyframes dek-checkout-ready {
+    0% { box-shadow: 0 0 0 0 #2c745145; }
+    100% { box-shadow: 0 0 0 6px #2c745100; }
+  }
+
+  :where(.sf-hero-copy, .branch-intro, .product > div, .product figure, .groups, .owner-hero) {
+    animation: dek-arrive 340ms var(--dek-motion-ease) both;
+  }
+  .sf-hero-photo img { animation: dek-image-arrive 520ms var(--dek-motion-ease) both; }
+
+  .sf-product.sf-arrive {
+    animation: dek-arrive 270ms var(--dek-motion-ease) both;
+    animation-delay: calc(var(--sf-index, 0) * 25ms);
+  }
+  :where(.sf-delivery, .sf-summary):not([hidden]) {
+    animation: dek-arrive 220ms var(--dek-motion-ease) both;
+  }
+  .sf-checkout:not(:disabled) { animation: dek-checkout-ready 420ms var(--dek-motion-ease); }
+
+  :where(.sf-product, .sf-categories a, .sf-basket-link, .sf-add, .sf-enquire, .sf-action,
+    .sf-more, .sf-stepper button, .owner-delivery fieldset, .publish-panel button,
+    .nav-links a, .medicine-enquiries-call, .address-route, .actions .action) {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease,
+      box-shadow 180ms ease, translate 180ms var(--dek-motion-ease);
+  }
+  :where(.sf-add, .sf-checkout, .sf-more, .sf-stepper button, .publish-panel button):active:not(:disabled) {
+    translate: 0 1px;
+  }
+  .sf-checkout .sf-icon { transition: translate 170ms var(--dek-motion-ease); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sf-product:hover, .sf-product:focus-within {
+      border-color: #9abb9f;
+      box-shadow: 0 7px 16px #163c2914;
+    }
+    :where(.sf-categories a, .sf-basket-link, .medicine-enquiries-call, .actions .action):hover { translate: 0 -2px; }
+    .sf-checkout:not(:disabled):hover .sf-icon { translate: 2px 0; }
+    .owner-delivery fieldset:focus-within { border-color: #739783; }
+  }
+}
