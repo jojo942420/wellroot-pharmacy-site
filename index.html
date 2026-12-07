@@ -5,13 +5,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e4ecdf">
-  <meta name="description" content="Visit Dek450 Pharmacy at NDC Junction on Cowpea Street in Klagon, near Lashibi, or near Karmina Barracks in Tamale. Find directions, opening hours and pharmacy contacts.">
-  <title>Dek450 Pharmacy | Klagon, Greater Accra &amp; Tamale</title>
+  <meta name="description" content="Shop skincare, vitamins, wellness and everyday care at Dek450 Pharmacy. Check availability and pickup options at the Klagon or Tamale branch.">
+  <title>Dek450 Pharmacy Store | Klagon &amp; Tamale</title>
   <link rel="canonical" href="https://dek450pharm.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dek450 Pharmacy Limited">
-  <meta property="og:title" content="Dek450 Pharmacy | Klagon, Greater Accra &amp; Tamale">
-  <meta property="og:description" content="Visit Dek450 Pharmacy at NDC Junction on Cowpea Street in Klagon, near Lashibi, or near Karmina Barracks in Tamale. Find directions, opening hours and pharmacy contacts.">
+  <meta property="og:title" content="Dek450 Pharmacy Store | Klagon &amp; Tamale">
+  <meta property="og:description" content="Shop skincare, vitamins, wellness and everyday care at Dek450 Pharmacy. Check availability and pickup options at the Klagon or Tamale branch.">
   <meta property="og:url" content="https://dek450pharm.com/">
   <meta property="og:image" content="https://dek450pharm.com/assets/brand/dek450-mortar-and-pestle.png">
   <script type="application/ld+json">
@@ -76,39 +76,74 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baskervville&amp;family=Source+Sans+3:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="pharmacy.css?v=3">
+  <link rel="stylesheet" href="pharmacy.css?v=store-v1">
+  <link rel="stylesheet" href="shop/storefront.css?v=1">
+  <script type="module" src="shop/shop.js?v=2"></script>
 </head>
 <body>
   <a class="skip-link" href="#top">Skip to main content</a>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="Dek450 Pharmacy home"><span class="brand-mark"><img class="dek-logo-mark" src="assets/brand/dek450-mortar-and-pestle.png" alt="" width="64" height="64"></span><span>Dek450<span class="brand-sub">PHARMACY LIMITED</span></span></a>
     <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
-    <nav class="nav-links" id="primary-nav" aria-label="Main navigation"><a href="#products">Showcase</a><a href="shop/">Shop &amp; pickup</a><a href="#about">About</a><a href="#assistant">Ask Dek450</a><a href="https://pkgreene.com/">Medical supplies <span aria-hidden="true">↗</span></a><a class="nav-cta" href="#contact">Visit us <span aria-hidden="true">↘</span></a></nav>
+    <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
+      <a href="#store-grid">Shop</a><a href="#products">Product showcase</a><a href="pharmacy-locations.html">Branches</a><a href="#assistant">Ask Dek450</a><a class="nav-cta" href="#basket"><span aria-hidden="true">▤</span> Pickup basket</a>
+    </nav>
   </header>
   <main id="top" tabindex="-1">
-    <section class="store-hero" aria-labelledby="home-title">
-      <div class="hero-copy">
-        <p class="eyebrow">Klagon · Tamale</p>
-        <h1 id="home-title">Your local<br>pharmacy<span>.</span></h1>
-        <p class="hero-summary">Wellness essentials, prescription enquiries and a pharmacy team you can call.</p>
-        <div class="hero-links">
-          <a class="button button-primary" href="#products">Product showcase <span aria-hidden="true">↓</span></a>
-          <a class="button button-outline" href="shop/"><span aria-hidden="true">▤</span> Shop &amp; pickup</a>
-          <a class="button button-outline" href="pharmacy-locations.html">Find a branch</a>
+    <div class="sf">
+      <section class="sf-hero" aria-labelledby="store-title">
+        <div class="sf-hero-copy">
+          <p class="sf-kicker">Dek450 Pharmacy · Klagon &amp; Tamale</p>
+          <h1 id="store-title">Shop pharmacy essentials<span>.</span></h1>
+          <p class="sf-intro">Explore skincare, vitamins, wellness and everyday care. Check availability at your preferred branch.</p>
+          <label class="sf-search" for="search"><span class="visually-hidden">Search the store</span><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search products, brands or ingredients"></label>
+          <div class="sf-hero-actions">
+            <a href="#store-grid">Browse all products <span aria-hidden="true">↓</span></a>
+            <a href="pharmacy-locations.html">Find a branch</a>
+          </div>
         </div>
-      </div>
-      <a class="hero-feature" href="products/coq10-300-mg.html" aria-label="View featured product, Dek450 CoQ10 300 mg">
-        <div class="hero-product-copy">
-          <p>Featured product</p>
-          <h2>CoQ10</h2>
-          <span>300 mg · 90 vegan capsules</span>
-          <span class="hero-product-link">View product <span aria-hidden="true">↗</span></span>
+        <div class="sf-hero-photo"><img src="assets/shop/pharmacy-shelves.webp" width="640" height="368" alt="Skincare and personal care products on pharmacy shelves" fetchpriority="high"></div>
+      </section>
+      <nav class="sf-categories" aria-label="Shop categories">
+        <a href="shop/?category=Skin%20%26%20body%20care#store-grid" data-store-category="Skin &amp; body care"><span aria-hidden="true">✦</span>Skin &amp; body</a>
+        <a href="shop/?category=Vitamins#store-grid" data-store-category="Vitamins"><span aria-hidden="true">◈</span>Vitamins</a>
+        <a href="shop/?category=Other%20supplements#store-grid" data-store-category="Other supplements"><span aria-hidden="true">✚</span>Supplements</a>
+        <a href="shop/?category=Probiotics#store-grid" data-store-category="Probiotics"><span aria-hidden="true">●</span>Probiotics</a>
+        <a href="shop/?category=Women%E2%80%99s%20%26%20men%E2%80%99s%20wellness#store-grid" data-store-category="Women’s &amp; men’s wellness"><span aria-hidden="true">♡</span>Wellness</a>
+        <a href="shop/?category=Oral%20care#store-grid" data-store-category="Oral care"><span aria-hidden="true">◍</span>Oral care</a>
+        <a href="shop/?category=Home%20fragrance#store-grid" data-store-category="Home fragrance"><span aria-hidden="true">◇</span>Home fragrance</a>
+      </nav>
+      <section class="sf-store" id="store-grid" aria-labelledby="browse-title">
+        <div class="sf-shop-heading">
+          <div><h2 id="browse-title" tabindex="-1">Browse the store</h2><p id="result" role="status">Loading products…</p></div>
+          <a class="sf-basket-link" href="#basket"><span aria-hidden="true">▤</span> Basket <span id="basket-count">0</span></a>
         </div>
-        <div class="hero-product-photo">
-          <img src="assets/campaign/dek450-coq10-hero.webp" alt="Dek450 CoQ10 supplement bottle" width="320" height="480" fetchpriority="high">
+        <div class="sf-layout">
+          <div>
+            <div class="sf-controls" aria-label="Filter and sort products">
+              <label>Category<select id="category"><option value="">All categories</option></select></label>
+              <label>Pickup branch<select id="branch"><option value="klagon">Klagon, Tema</option><option value="tamale">Tamale</option></select></label>
+              <label>Sort by<select id="sort"><option value="">Catalogue order</option><option value="name">Name A–Z</option><option value="stock">In stock first</option></select></label>
+              <label class="sf-checkbox"><input id="in-stock" type="checkbox"> Confirmed in stock</label>
+              <button class="sf-reset" id="store-reset" type="button" hidden>Clear filters</button>
+            </div>
+            <div class="sf-grid" id="store-products"></div>
+            <p class="sf-empty" id="store-empty" hidden>No products match those filters.</p>
+            <button class="sf-more" id="store-more" type="button" hidden>Show more products</button>
+            <noscript><p><a href="products/index.html">Browse the product directory</a> or <a href="tel:+233502113175">call the pharmacy</a> for availability.</p></noscript>
+          </div>
+          <aside class="sf-basket" id="basket" aria-labelledby="basket-title">
+            <h2 id="basket-title"><span aria-hidden="true">▤</span> Pickup basket</h2>
+            <p id="bag-status" role="status">Your basket is empty.</p>
+            <ul class="sf-bag-list" id="bag"></ul>
+            <p class="sf-price" id="total" hidden></p>
+            <a class="sf-action" id="submit-request" rel="noreferrer" hidden>Continue to WhatsApp <span aria-hidden="true">↗</span></a>
+            <p class="sf-note">The branch confirms your request, stock and price before pickup.</p>
+            <div class="sf-basket-help"><strong>Need help finding an item?</strong><a href="tel:+233502113175">Call 050 211 3175</a></div>
+          </aside>
         </div>
-      </a>
-    </section>
+      </section>
+    </div>
     <section class="medicine-enquiries" aria-labelledby="medicine-enquiries-title">
       <div>
         <h2 id="medicine-enquiries-title">Prescription enquiries</h2>
@@ -116,8 +151,10 @@
       </div>
       <a class="medicine-enquiries-call" href="tel:+233502113175"><svg class="contact-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.15 2.9H5.3A2.3 2.3 0 0 0 3 5.5a18.3 18.3 0 0 0 15.5 15.5 2.3 2.3 0 0 0 2.6-2.3v-1.85a1.7 1.7 0 0 0-1.4-1.67l-3.04-.49a1.7 1.7 0 0 0-1.48.48l-1.08 1.08a13.48 13.48 0 0 1-6.35-6.35l1.08-1.08a1.7 1.7 0 0 0 .48-1.48L8.82 4.3a1.7 1.7 0 0 0-1.67-1.4Z"/></svg> Call 050 211 3175</a>
     </section>
-    <section class="product-section section-pad" id="products">
-      <div class="section-heading"><h2>Product showcase</h2><p>Explore product descriptions, packaging and labels. <a href="shop/">Visit the shop for availability and pickup options</a>.</p></div>
+    <section class="product-section section-pad sf-showcase" id="products">
+      <details>
+      <summary>Product showcase &amp; label information</summary>
+      <div class="section-heading"><p>Explore product descriptions, packaging and labels.</p></div>
       <div class="catalog-tools" id="catalog-tools" hidden>
         <div class="catalog-fields">
           <div>
@@ -194,6 +231,7 @@
       </div>
       <button class="catalog-show-all" id="catalog-show-all" type="button" aria-controls="product-grid" hidden>Show all products</button>
       <p class="gallery-note">Product images show illustrative packaging. Call the pharmacy to confirm availability and ask about suitability.</p>
+      </details>
     </section>
     <section class="video-section" aria-labelledby="video-title">
       <div class="section-heading">
