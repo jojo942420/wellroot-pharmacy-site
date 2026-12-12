@@ -69,13 +69,33 @@ async function fetchJson(path) {
   return response.json();
 }
 
-export async function loadCatalogue() {
-  const [items, source] = await Promise.all([fetchJson('catalog.json'), fetchJson('availability.json')]);
+let productIndex;
+
+export function loadProductIndex() {
+  if (!productIndex) {
+    productIndex = fetchJson('catalog.json').catch(error => {
+      productIndex = undefined;
+      throw error;
+    });
+  }
+  return productIndex;
+}
+
+export async function loadCatalogue({ allowUnavailableStock = false } = {}) {
+  const [items, published] = await Promise.all([
+    loadProductIndex(),
+    fetchJson('availability.json').catch(error => {
+      if (!allowUnavailableStock) throw error;
+      return null;
+    }),
+  ]);
+  const availabilityUnavailable = published === null && allowUnavailableStock;
+  const source = availabilityUnavailable ? {} : published;
   if (!Array.isArray(items) || !source || typeof source !== 'object' || Array.isArray(source)) {
     throw new Error('The catalogue data is invalid.');
   }
   return {
-    items,
+    items, availabilityUnavailable,
     entries: new Map(items.map(item => [item.id, readEntry(item, source[item.id])])),
     delivery: Object.fromEntries(branchKeys.map(branch => [branch, readDelivery(source._delivery?.[branch])])),
   };
@@ -90,6 +110,6 @@ export function node(tag, label, className) {
 
 export function matches(item, value) {
   return value.toLocaleLowerCase().trim().split(/\s+/).every(term =>
-    (item.name + ' ' + item.category + ' ' + item.searchText).toLocaleLowerCase().includes(term)
+    (item.name + ' ' + item.category + ' ' + (item.brand || '') + ' ' + item.searchText).toLocaleLowerCase().includes(term)
   );
 }

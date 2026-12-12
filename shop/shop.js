@@ -1,8 +1,55 @@
-import { branches, canRequest, deliveryAreaStatus, loadCatalogue, matches, money, node, orderRequest } from './model.js?v=3';
+import { branches, canRequest, loadCatalogue, matches, node } from './model.js?v=4';
+import { FREE_DELIVERY_THRESHOLD, quoteDelivery, whatsappOrder, zonesFor } from './checkout.js?v=1';
 
 const byId = id => document.getElementById(id);
 const search = byId('search');
 const category = byId('category');
+const healthGoal = byId('health-goal');
+const goals = new Map([
+  ['Skin, hair & body', 'Skin & body care'],
+  ['Daily nutrition', 'Vitamins'],
+  ['Digestive wellness', 'Probiotics'],
+  ['Women’s & men’s wellness', 'Women’s & men’s wellness'],
+  ['General wellness', 'Other supplements'],
+  ['Oral hygiene', 'Oral care'],
+]);
+goals.forEach((_, goal) => healthGoal.add(new Option(goal)));
+const drawerBranch = byId('checkout-branch');
+const basketDialog = byId('basket');
+const detailsDialog = byId('product-details');
+const serviceDialog = byId('service-drawer');
+const amounts = new Intl.NumberFormat('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const format = pesewas => '₵' + amounts.format(pesewas / 100);
+
+function openDialog(dialog) {
+  if (!dialog.open) dialog.showModal();
+}
+
+document.querySelectorAll('[data-open-basket]').forEach(button => {
+  button.addEventListener('click', () => openDialog(basketDialog));
+});
+if (location.hash === '#basket') openDialog(basketDialog);
+
+const services = {
+  triage: ['Speak to a pharmacist', 'Call the branch for prescription enquiries, help finding a product or personal advice. Bring your prescription to the pharmacy if asked.',
+    [['Call 050 211 3175', 'tel:+233502113175'], ['Call 024 844 2602', 'tel:+233248442602']]],
+  interactions: ['Medicine and supplement review', 'Ask a pharmacist to review your medicines and supplements together. Have the product names, strengths and labels available when you call.',
+    [['Call 050 211 3175', 'tel:+233502113175'], ['Call 024 844 2602', 'tel:+233248442602']]],
+  quote: ['Medical supplies quotes', 'Request bulk pricing, equipment availability or sourcing help from PK Green Supply Venture.',
+    [['Open the medical supplies quote form', 'https://pkgreene.com/request-a-quote.html']]],
+};
+document.querySelectorAll('[data-service]').forEach(button => button.addEventListener('click', () => {
+  const [title, description, links] = services[button.dataset.service];
+  byId('service-title').textContent = title;
+  const body = byId('service-content');
+  body.replaceChildren(node('p', description));
+  links.forEach(([text, href]) => {
+    const link = node('a', text, 'sf-detail-link');
+    link.href = href;
+    body.append(link);
+  });
+  openDialog(serviceDialog);
+}));
 const branch = byId('branch');
 const sort = byId('sort');
 const onlyStock = byId('in-stock');
@@ -18,7 +65,8 @@ const submit = byId('submit-request');
 const deliveryChoice = byId('fulfillment-delivery');
 const pickupChoice = byId('fulfillment-pickup');
 const area = byId('delivery-area');
-const storageKey = 'dek450-pickup-basket-v1';
+const storageKey = 'dek450_cart_v2';
+const legacyStorageKey = 'dek450-pickup-basket-v1';
 
 const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 const activeFeedback = new WeakMap();
@@ -34,18 +82,24 @@ function animateFeedback(element, keyframes, duration = 240) {
 
 
 function loadBasket() {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(storageKey));
-    return new Map(Array.isArray(saved) ? saved : []);
-  } catch {
-    return new Map();
+  for (const retrieve of [
+    () => localStorage.getItem(storageKey),
+    () => sessionStorage.getItem(legacyStorageKey),
+  ]) {
+    try {
+      const saved = JSON.parse(retrieve());
+      if (Array.isArray(saved)) return new Map(saved);
+    } catch {
+      // Browser storage can be disabled or contain data from an older version.
+    }
   }
+  return new Map();
 }
 
-function init({ items, entries, delivery }) {
+function init({ items, entries, delivery, availabilityUnavailable }) {
   let order = { lines: [], subtotal: 0 };
   let previousQuantity = null;
-  const format = pesewas => money.format(pesewas / 100);
+  let zones = [];
   const publishedPrice = item => item.retailPickup ? entries.get(item.id).pricePesewas : null;
   let checkoutUrl = null;
   submit.addEventListener('click', () => {
@@ -61,66 +115,61 @@ function init({ items, entries, delivery }) {
   function priceDisplay(pesewas) {
     if (pesewas === null) return node('span', 'Price on enquiry', 'sf-price-pending');
     const price = node('span', '', 'sf-unit-price');
-    for (const part of money.formatToParts(pesewas / 100)) {
-      price.append(node('span', part.value, part.type === 'currency' ? 'sf-currency' : ''));
-    }
+    price.append(node('span', '₵', 'sf-currency'), node('span', amounts.format(pesewas / 100)));
     return price;
   }
 
   function renderOrder() {
     const where = branch.value;
-    const settings = delivery[where];
-    if (!settings.enabled && deliveryChoice.checked) pickupChoice.checked = true;
+    if (!zones.length && deliveryChoice.checked) pickupChoice.checked = true;
     const shipping = deliveryChoice.checked;
     byId('delivery-info').hidden = !shipping;
     byId('order-note').textContent = shipping
-      ? 'Send your request on WhatsApp. The branch confirms coverage, stock and timing before asking for the exact delivery address.'
-      : 'Send your request on WhatsApp. The branch confirms stock and tells you when your order is ready.';
-    const warning = shipping ? deliveryAreaStatus(settings, area.value) : '';
-    const deliveryLabel = byId('delivery-status');
-    deliveryLabel.textContent = warning || (shipping ? (settings.feePesewas === null
-      ? 'Delivery fee and availability confirmed by the branch.'
-      : 'Estimated delivery fee: ' + format(settings.feePesewas)) : '');
-    if (shipping && area.value.trim() && warning) area.setAttribute('aria-invalid', 'true');
-    else area.removeAttribute('aria-invalid');
+      ? 'The branch confirms stock, rider timing and payment before dispatch.'
+      : 'Pickup target: 30 minutes after the branch confirms your request. Ask about payment at pickup.';
+    const quote = quoteDelivery(zones, area.value, order.subtotal);
+    const deliveryFee = shipping ? quote.fee : 0;
+    byId('delivery-status').textContent = !shipping || !area.value ? '' : deliveryFee === null
+      ? 'The branch will confirm the delivery fee.' : deliveryFee === 0 ? 'Free delivery' : 'Delivery fee: ' + format(deliveryFee);
+    byId('delivery-progress').value = Math.min(order.subtotal, FREE_DELIVERY_THRESHOLD);
+    const remaining = FREE_DELIVERY_THRESHOLD - order.subtotal;
+    byId('delivery-progress-label').textContent = remaining > 0
+      ? format(remaining) + ' more for free delivery' : 'Free delivery unlocked';
 
-    const deliveryFee = shipping ? (warning ? null : settings.feePesewas) : 0;
     byId('order-summary').hidden = !order.lines.length;
     byId('subtotal').textContent = format(order.subtotal);
     byId('delivery-fee-row').hidden = !shipping;
-    byId('delivery-fee').textContent = deliveryFee === null ? (warning ? 'Enter a covered area' : 'Quote on WhatsApp') : format(deliveryFee);
+    byId('delivery-fee').textContent = deliveryFee === null ? (quote.valid ? 'Branch quote' : 'Select a zone') : format(deliveryFee);
     const amount = byId('total');
-    const amountText = deliveryFee === null ? 'Awaiting delivery fee' : format(order.subtotal + deliveryFee);
+    const amountText = deliveryFee === null ? format(order.subtotal) + ' + delivery' : format(order.subtotal + deliveryFee);
     if (amount.textContent !== amountText && order.lines.length) {
       animateFeedback(amount, [{ opacity: .68, translate: '0 3px' }, { opacity: 1, translate: '0 0' }], 220);
     }
     amount.textContent = amountText;
-    checkoutUrl = orderRequest({ method: shipping ? 'delivery' : 'pickup', branch: where, area: area.value,
-      delivery: settings, ...order });
+    checkoutUrl = (!shipping || quote.valid) && whatsappOrder({
+      branch: branches[where], method: shipping ? 'delivery' : 'pickup',
+      zone: area.value, deliveryFee, ...order,
+    });
     submit.disabled = !checkoutUrl;
   }
 
   function updateDeliveryOptions() {
     const settings = delivery[branch.value];
+    const previousZone = area.value;
+    zones = zonesFor(branch.value, settings);
+    area.replaceChildren(new Option('Select a zone', ''), ...zones.map(([name, fee]) =>
+      new Option(fee === null ? name : name + ' · ' + format(fee), name)));
+    if (zones.some(([name]) => name === previousZone)) area.value = previousZone;
+    drawerBranch.value = branch.value;
     const summary = byId('branch-delivery-info');
-    const details = [];
-    if (settings.enabled) {
-      details.push(settings.areas.length ? 'Delivery areas: ' + settings.areas.join(', ') : 'Delivery coverage confirmed on WhatsApp.');
-      if (settings.feePesewas !== null) details.push('Estimated delivery fee: ' + format(settings.feePesewas) + '.');
-    } else {
-      details.push('Branch pickup available for eligible items.');
-    }
-    if (settings.serviceNote) details.push(settings.serviceNote);
-    summary.textContent = details.join(' ');
+    const info = zones.length ? 'Pickup or rider delivery · Free delivery on eligible baskets from ₵400.'
+      : 'Branch pickup available for eligible items.';
+    summary.textContent = availabilityUnavailable
+      ? 'Stock and prices are temporarily unavailable. Call the branch to confirm.'
+      : [info, settings.serviceNote].filter(Boolean).join(' ');
     summary.hidden = false;
-    deliveryChoice.disabled = !settings.enabled;
-    const label = byId('delivery-choice-label');
-    label.textContent = settings.enabled ? 'Delivery' : 'Delivery unavailable from this branch';
-    byId('delivery-zones').replaceChildren(...settings.areas.map(name => {
-      const option = node('option');
-      option.value = name;
-      return option;
-    }));
+    deliveryChoice.disabled = !zones.length || availabilityUnavailable;
+    byId('delivery-choice-label').textContent = zones.length ? 'Rider delivery' : 'Rider delivery unavailable';
   }
 
   const basket = loadBasket();
@@ -128,6 +177,12 @@ function init({ items, entries, delivery }) {
   const query = new URLSearchParams(location.search);
   const productId = query.get('product');
   if (Object.hasOwn(branches, query.get('branch'))) branch.value = query.get('branch');
+  else {
+    try {
+      const saved = localStorage.getItem(storageKey + '_branch');
+      if (Object.hasOwn(branches, saved)) branch.value = saved;
+    } catch {}
+  }
   orderReady.checked = query.get('ready') === '1';
   let visibleCount = pageSize;
   if (byProduct.has(productId)) search.value = byProduct.get(productId).name;
@@ -159,7 +214,7 @@ function init({ items, entries, delivery }) {
       basket.set(id, accepted);
       total += accepted * entry.pricePesewas;
       quantity += accepted;
-      lines.push(accepted + ' × ' + item.name + ' at ' + money.format(entry.pricePesewas / 100));
+      lines.push(accepted + ' × ' + item.name + ' at ' + format(entry.pricePesewas));
       const li = node('li', '', 'sf-bag-item');
       const info = node('div', '', 'sf-bag-info');
       info.append(node('strong', item.name), node('span', format(entry.pricePesewas) + ' each', 'sf-note'));
@@ -176,6 +231,7 @@ function init({ items, entries, delivery }) {
           if (next) basket.set(id, next);
           else basket.delete(id);
           renderBasket(id, step);
+          [...grid.children].forEach(card => card.dispatchEvent(new Event('basketchange')));
         });
         if (id === focusItem && !button.disabled && (!focusButton || step === focusStep)) focusButton = button;
         quantityControls.append(button);
@@ -190,7 +246,12 @@ function init({ items, entries, delivery }) {
       li.append(info, amounts);
       bag.append(li);
     }
-    try { sessionStorage.setItem(storageKey, JSON.stringify([...basket])); } catch {}
+    if (!availabilityUnavailable) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...basket]));
+        localStorage.setItem(storageKey + '_branch', where);
+      } catch {}
+    }
     byId('bag-status').textContent = removed ? 'Basket adjusted for availability at this branch.'
       : (lines.length ? 'Selected branch: ' + branches[where] : 'Your basket is empty.');
     const basketCount = byId('basket-count');
@@ -205,63 +266,126 @@ function init({ items, entries, delivery }) {
     if (focusItem) (focusButton || byId('basket-title')).focus();
   }
 
+  function showProduct(item) {
+    const productUrl = new URL('products/' + encodeURIComponent(item.id) + '.html', siteRoot);
+    const detail = byId('detail-content');
+    byId('detail-title').textContent = item.name;
+    const identifiers = node('p', [item.brand, item.category, 'Catalogue SKU: ' + item.id].filter(Boolean).join(' · '), 'sf-note');
+    detail.replaceChildren(identifiers, node('p', item.searchText));
+    if (item.pack) detail.append(node('p', item.pack));
+    if (item.ingredients?.length) {
+      const list = node('ul');
+      list.append(...item.ingredients.map(value => node('li', value)));
+      detail.append(node('h3', 'Listed ingredients'), list);
+    }
+    if (item.label) {
+      const image = node('img', '', 'sf-detail-image');
+      image.src = new URL(item.label, siteRoot);
+      image.alt = 'Label for ' + item.name;
+      const fullLabel = node('a', 'Open full-size label', 'sf-detail-link');
+      fullLabel.href = image.src;
+      detail.append(image, fullLabel);
+    }
+    const page = node('a', 'Open product page', 'sf-detail-link');
+    page.href = productUrl;
+    const advice = node('a', 'Call a pharmacist about dosage or interactions', 'sf-detail-link');
+    advice.href = 'tel:+233502113175';
+    detail.append(page, advice);
+    openDialog(detailsDialog);
+  }
+
   function card(item) {
     const entry = entries.get(item.id);
     const available = entry.stock[branch.value];
-    const productUrl = new URL('products/' + encodeURIComponent(item.id) + '.html', siteRoot);
     const el = node('article', '', 'sf-product');
-    const photoLink = node('a', '', 'sf-product-photo');
-    photoLink.href = productUrl;
-    photoLink.setAttribute('aria-label', 'View ' + item.name);
+    const media = node('button', '', 'sf-product-photo');
+    media.type = 'button';
+    media.setAttribute('aria-label', 'View label and product details for ' + item.name);
+    media.setAttribute('aria-haspopup', 'dialog');
+    media.addEventListener('click', () => showProduct(item));
     if (item.image) {
       const img = node('img');
       img.src = new URL(item.image, siteRoot);
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
-      photoLink.append(img);
+      media.append(img);
     }
-    el.append(photoLink);
+    if (item.label) {
+      const back = node('img', '', 'sf-photo-back');
+      back.alt = '';
+      back.loading = 'lazy';
+      back.decoding = 'async';
+      const loadLabel = () => { back.src = new URL(item.label, siteRoot); };
+      media.addEventListener('pointerenter', loadLabel, { once: true });
+      back.addEventListener('load', () => { media.dataset.labelReady = 'true'; }, { once: true });
+      media.append(back);
+    }
+    if (available > 0) media.append(node('span', 'Actual Store Stock', 'sf-stock-badge'));
+    el.append(media);
+
     const body = node('div', '', 'sf-product-main');
     const title = node('h3');
-    const details = node('a', item.name);
-    details.href = productUrl;
-    title.append(details);
-    body.append(node('p', item.category, 'sf-product-group'), title);
-    const label = available === null ? 'Check branch stock' : available ? 'In stock at this branch' : 'Out of stock at this branch';
+    const page = node('a', item.name);
+    page.href = new URL('products/' + encodeURIComponent(item.id) + '.html', siteRoot);
+    title.append(page);
+    body.append(node('p', item.brand || item.category, 'sf-product-group'), title);
+    if (item.pack) body.append(node('p', item.pack, 'sf-pack'));
+    const status = available === null ? 'Check branch stock' : available ? 'In stock at this branch' : 'Out of stock at this branch';
     const stock = node('p', '', 'sf-stock');
-    stock.append(icon('package'), node('span', label));
+    stock.append(icon('package'), node('span', status));
     if (available > 0) stock.dataset.confirmed = 'true';
     body.append(stock);
+
     const actions = node('div', '', 'sf-card-actions');
-    actions.append(priceDisplay(publishedPrice(item)));
-    if (item.retailPickup) {
-      const add = node('button', '+', 'sf-add');
-      add.type = 'button';
-      add.disabled = !canRequest(item, entry, branch.value);
-      add.title = add.disabled ? 'Available once the branch confirms price and stock' : 'Add to cart';
-      add.setAttribute('aria-label', 'Add ' + item.name + ' to cart');
-      add.addEventListener('click', () => {
-        const count = basket.get(item.id) || 0;
-        if (count >= Math.min(available, 10)) {
-          byId('bag-status').textContent = 'You have reached the order limit for ' + item.name + '.';
-          return;
-        }
-        basket.set(item.id, count + 1);
-        renderBasket();
-        byId('bag-status').textContent = 'Added ' + item.name + ' to your cart.';
-        animateFeedback(add, [{ scale: 1 }, { scale: .91, offset: .35 }, { scale: 1 }], 210);
-      });
-      actions.append(add);
-    } else {
-      const call = node('a', '', 'sf-enquire');
-      call.href = 'tel:+233502113175';
-      call.title = 'Call to enquire';
-      call.setAttribute('aria-label', 'Call to enquire about ' + item.name);
-      call.append(icon('phone'));
-      actions.append(call);
+    const controls = node('div', '', 'sf-card-quantity');
+    actions.append(priceDisplay(publishedPrice(item)), controls);
+    const label = node('button', 'Label & details', 'sf-label-link');
+    label.type = 'button';
+    label.setAttribute('aria-haspopup', 'dialog');
+    label.addEventListener('click', () => showProduct(item));
+
+    function renderControls(focusStep) {
+      controls.replaceChildren();
+      if (!item.retailPickup) {
+        const call = node('a', '', 'sf-enquire');
+        call.href = 'tel:+233502113175';
+        call.setAttribute('aria-label', 'Call to enquire about ' + item.name);
+        call.append(icon('phone'));
+        controls.append(call);
+        return;
+      }
+      const count = basket.get(item.id) || 0;
+      const limit = Math.min(available, 10);
+      const stepper = node('div', '', count ? 'sf-stepper' : '');
+      stepper.setAttribute('role', 'group');
+      stepper.setAttribute('aria-label', 'Quantity for ' + item.name);
+      for (const step of count ? [-1, 1] : [1]) {
+        const button = node('button', step < 0 ? '−' : '+', count ? '' : 'sf-add');
+        button.type = 'button';
+        button.dataset.step = step;
+        button.setAttribute('aria-label', (step < 0 ? 'Remove one ' : 'Add one ') + item.name);
+        button.disabled = step > 0 && (!canRequest(item, entry, branch.value) || count >= limit);
+        if (!count && button.disabled) button.title = 'Requires a confirmed price and branch stock';
+        button.addEventListener('click', () => {
+          const next = count + step;
+          if (next) basket.set(item.id, next);
+          else basket.delete(item.id);
+          renderBasket();
+          renderControls(step);
+          byId('basket-feedback').textContent = next + ' ' + item.name + ' in your basket.';
+        });
+        stepper.append(button);
+        if (step < 0) stepper.append(node('span', String(count), 'sf-stepper-count'));
+      }
+      controls.append(stepper);
+      if (focusStep) (stepper.querySelector('[data-step="' + focusStep + '"]:enabled') ||
+        stepper.querySelector('button:enabled'))?.focus();
     }
-    body.append(actions);
+
+    el.addEventListener('basketchange', () => renderControls());
+    renderControls();
+    body.append(actions, label);
     el.append(body);
     return el;
   }
@@ -269,13 +393,21 @@ function init({ items, entries, delivery }) {
   function renderProducts({ append = false, entrance = false } = {}) {
     const available = item => entries.get(item.id).stock[branch.value] > 0;
     const found = items.filter(item => (!category.value || item.category === category.value)
+      && (!healthGoal.value || item.category === goals.get(healthGoal.value))
       && (!onlyStock.checked || available(item))
       && (!orderReady.checked || canRequest(item, entries.get(item.id), branch.value))
       && matches(item, search.value));
     if (sort.value === 'name') found.sort((a, b) => a.name.localeCompare(b.name, 'en-GH'));
     if (sort.value === 'stock') found.sort((a, b) => Number(available(b)) - Number(available(a)));
-    if (sort.value === 'price') found.sort((a, b) =>
-      (publishedPrice(a) ?? Number.MAX_SAFE_INTEGER) - (publishedPrice(b) ?? Number.MAX_SAFE_INTEGER));
+    if (sort.value.startsWith('price')) {
+      const direction = sort.value === 'price-desc' ? -1 : 1;
+      found.sort((a, b) => {
+        const left = publishedPrice(a);
+        const right = publishedPrice(b);
+        if (left === null || right === null) return Number(left === null) - Number(right === null);
+        return (left - right) * direction;
+      });
+    }
     const first = append ? grid.children.length : 0;
     const cards = found.slice(first, visibleCount).map((item, index) => {
       const element = card(item);
@@ -292,7 +424,7 @@ function init({ items, entries, delivery }) {
       ? found.length + (found.length === 1 ? ' product' : ' products')
       : 'Showing ' + showing + ' of ' + found.length + ' products';
     more.hidden = showing >= found.length;
-    reset.hidden = !(search.value.trim() || category.value || onlyStock.checked || orderReady.checked || sort.value);
+    reset.hidden = !(search.value.trim() || category.value || healthGoal.value || onlyStock.checked || orderReady.checked || sort.value);
     byId('store-empty').hidden = found.length > 0;
     byId('store-empty').textContent = orderReady.checked
       ? 'No products are ready to order with these filters. Call the branch to check availability.'
@@ -312,13 +444,16 @@ function init({ items, entries, delivery }) {
   search.addEventListener('keydown', event => {
     if (event.key === 'Enter') byId('browse-title').focus();
   });
-  [category, sort, onlyStock, orderReady].forEach(control => control.addEventListener('change', refresh));
-  branch.addEventListener('change', () => { updateDeliveryOptions(); renderBasket(); refresh(); });
+  [category, healthGoal, sort, onlyStock, orderReady].forEach(control => control.addEventListener('change', refresh));
+  function switchBranch() { updateDeliveryOptions(); renderBasket(); refresh(); }
+  branch.addEventListener('change', switchBranch);
+  drawerBranch.addEventListener('change', () => { branch.value = drawerBranch.value; switchBranch(); });
   for (const method of [pickupChoice, deliveryChoice]) method.addEventListener('change', renderOrder);
-  area.addEventListener('input', renderOrder);
+  area.addEventListener('change', renderOrder);
   reset.addEventListener('click', () => {
     search.value = '';
     category.value = '';
+    healthGoal.value = '';
     sort.value = '';
     onlyStock.checked = false;
     orderReady.checked = false;
@@ -336,6 +471,7 @@ function init({ items, entries, delivery }) {
     event.preventDefault();
     search.value = '';
     category.value = link.dataset.storeCategory;
+    healthGoal.value = '';
     onlyStock.checked = false;
     refresh();
     byId('browse-title').focus();
@@ -346,18 +482,8 @@ function init({ items, entries, delivery }) {
   renderProducts({ entrance: true });
 }
 
-const showcase = document.querySelector('#products.sf-showcase details');
-if (showcase) {
-  const revealShowcase = () => {
-    if (location.hash === '#products') showcase.open = true;
-  };
-  document.querySelectorAll('a[href="#products"]').forEach(link => {
-    link.addEventListener('click', () => { showcase.open = true; });
-  });
-  window.addEventListener('hashchange', revealShowcase);
-  revealShowcase();
-}
-
-loadCatalogue().then(init).catch(() => {
-  byId('result').textContent = 'We could not load the shop. Call 050 211 3175 to check current availability.';
+loadCatalogue({ allowUnavailableStock: true }).then(init).catch(() => {
+  const link = node('a', 'Open the product directory');
+  link.href = new URL('products/index.html', siteRoot);
+  byId('result').replaceChildren(document.createTextNode('The shop could not load. '), link);
 });

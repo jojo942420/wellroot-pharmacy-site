@@ -1,9 +1,8 @@
 """Build the static search landing pages from the site's existing catalog."""
 import json
 import re
-import unicodedata
 from collections import defaultdict
-from html import escape, unescape
+from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
@@ -13,33 +12,15 @@ DOMAIN = (ROOT / "CNAME").read_text().strip()
 ORIGIN = f"https://{DOMAIN}"
 PHARMACY = DOMAIN == "dek450pharm.com"
 BRAND = "Dek450 Pharmacy Limited" if PHARMACY else "PK Green Supply Venture"
-CATEGORIES = {"beauty": "Skin & body care", "probiotics": "Probiotics",
-              "wellness": "Women’s & men’s wellness", "vitamins": "Vitamins",
-              "supplements": "Other supplements", "oral-care": "Oral care",
-              "home-fragrance": "Home fragrance"}
-
-def slug(name):
-    plain = unicodedata.normalize("NFKD", name.lower())
-    plain = "".join(c for c in plain if not unicodedata.combining(c) and c not in "’'")
-    return re.sub("[^a-z0-9]+", "-", plain).strip("-")
-
 def local_image(image):
     return image if image.startswith("assets/") and (ROOT / image).is_file() else ""
 
-def pharmacy_products(home):
-    cards = re.findall(r'<article class="product-tile"([^>]*)>(.*?)</article>', home, re.S)
-    for attrs, html in cards:
-        heading = re.search(r'<h3>(.*?)</h3>', html).group(1)
-        name = unescape(re.sub(r"<[^>]+>", "", heading))
-        image = re.search(r'<img src="([^"]+)" alt="([^"]+)"', html)
-        description = unescape(re.search(r'<p>(.*?)</p>', html).group(1))
-        category = re.search(r'data-category="([^"]+)"', attrs).group(1)
-        explicit_id = re.search(r'id="product-([^"]+)"', attrs)
-        label = re.search(r'href="(assets/products/[^"]+)"', html)
-        yield {"id": explicit_id.group(1) if explicit_id else slug(name), "name": name,
-               "description": description, "category": CATEGORIES[category],
-               "image": local_image(image.group(1)), "alt": unescape(image.group(2)),
-               "label": local_image(label.group(1)) if label else ""}
+def pharmacy_products():
+    source = ROOT / "shop" / "catalog.json"
+    for item in json.loads(source.read_text()):
+        yield {**item, "description": item["searchText"],
+               "image": local_image(item["image"]), "label": local_image(item.get("label", "")),
+               "alt": item.get("alt") or item["name"]}
 
 def js_literal(file, name, start, end):
     content = (ROOT / file).read_text()
@@ -164,8 +145,7 @@ def sitemap(product_ids):
                     f"{lines}\n</urlset>\n")
 
 def main():
-    home = (ROOT / "index.html").read_text()
-    products = list(pharmacy_products(home) if PHARMACY else supplies_products())
+    products = list(pharmacy_products() if PHARMACY else supplies_products())
     ids = [item["id"] for item in products]
     if (not ids or len(ids) != len(set(ids)) or "index" in ids
             or any(not re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", x) for x in ids)):
@@ -175,12 +155,6 @@ def main():
     for item in products:
         (pages / f"{item['id']}.html").write_text(product_page(item))
     (pages / "index.html").write_text(directory(products))
-    if PHARMACY:
-        # Pickup eligibility is deliberately limited to non-medicine retail items.
-        catalog = [{key: item[key] for key in ("id", "name", "category", "image")}
-                   | {"searchText": item["description"],
-                      "retailPickup": item["category"] == "Home fragrance"} for item in products]
-        (ROOT / "shop" / "catalog.json").write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
     sitemap(ids)
     print(f"{DOMAIN}: generated {len(products)} product pages")
 
