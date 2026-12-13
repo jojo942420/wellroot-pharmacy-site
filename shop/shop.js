@@ -20,14 +20,25 @@ const detailsDialog = byId('product-details');
 const serviceDialog = byId('service-drawer');
 const amounts = new Intl.NumberFormat('en-GH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const format = pesewas => '₵' + amounts.format(pesewas / 100);
+const dialogTriggers = new WeakMap();
 
-function openDialog(dialog) {
-  if (!dialog.open) dialog.showModal();
+function openDialog(dialog, trigger) {
+  if (dialog.open) return;
+  if (trigger) dialogTriggers.set(dialog, trigger);
+  dialog.showModal();
 }
 
 document.querySelectorAll('[data-open-basket]').forEach(button => {
-  button.addEventListener('click', () => openDialog(basketDialog));
+  button.addEventListener('click', () => openDialog(basketDialog, button));
 });
+for (const dialog of [basketDialog, detailsDialog, serviceDialog]) {
+  dialog.addEventListener('close', () => {
+    const trigger = dialogTriggers.get(dialog);
+    dialogTriggers.delete(dialog);
+    const fallback = dialog === basketDialog ? document.querySelector('[data-open-basket]') : byId('browse-title');
+    (trigger?.isConnected ? trigger : fallback)?.focus();
+  });
+}
 if (location.hash === '#basket') openDialog(basketDialog);
 
 const services = {
@@ -43,12 +54,13 @@ document.querySelectorAll('[data-service]').forEach(button => button.addEventLis
   byId('service-title').textContent = title;
   const body = byId('service-content');
   body.replaceChildren(node('p', description));
-  links.forEach(([text, href]) => {
+  links.forEach(([text, href], index) => {
     const link = node('a', text, 'sf-detail-link');
+    link.dataset.button = index === 0 ? 'primary' : 'secondary';
     link.href = href;
     body.append(link);
   });
-  openDialog(serviceDialog);
+  openDialog(serviceDialog, button);
 }));
 const branch = byId('branch');
 const sort = byId('sort');
@@ -117,8 +129,26 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
   const publishedPrice = item => item.retailPickup ? entries.get(item.id).pricePesewas : null;
   let checkoutUrl = null;
   submit.addEventListener('click', () => {
-    if (checkoutUrl) location.assign(checkoutUrl);
+    if (!checkoutUrl || submit.disabled) return;
+    submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
+    byId('submit-request-label').textContent = 'Opening WhatsApp…';
+    try { location.assign(checkoutUrl); }
+    catch {
+      resetHandoff();
+      byId('order-note').textContent = 'WhatsApp could not open. Try again or call the pharmacy.';
+    }
   });
+  function resetHandoff() {
+    submit.removeAttribute('aria-busy');
+    byId('submit-request-label').textContent = 'Continue to WhatsApp';
+    submit.disabled = !checkoutUrl;
+  }
+  window.addEventListener('pageshow', resetHandoff);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && submit.getAttribute('aria-busy') === 'true') resetHandoff();
+  });
+  basketDialog.addEventListener('close', resetHandoff);
 
   function icon(name) {
     const el = node('span', '', 'sf-icon sf-icon-' + name);
@@ -238,6 +268,7 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
       for (const step of [-1, 1]) {
         const button = node('button', step < 0 ? '−' : '+');
         button.type = 'button';
+        button.dataset.button = 'icon';
         button.setAttribute('aria-label', (step < 0 ? 'Remove one ' : 'Add one ') + item.name);
         button.disabled = step > 0 && accepted >= Math.min(entry.stock[where], 10);
         button.addEventListener('click', () => {
@@ -290,7 +321,7 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
     if (focusItem) (focusButton || byId('basket-title')).focus();
   }
 
-  function showProduct(item) {
+  function showProduct(item, trigger) {
     const productUrl = new URL('products/' + encodeURIComponent(item.id) + '.html', siteRoot);
     const detail = byId('detail-content');
     byId('detail-title').textContent = item.name;
@@ -320,6 +351,7 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
       image.src = new URL(item.label, siteRoot);
       image.alt = 'Label for ' + item.name;
       const fullLabel = node('a', 'Open full-size label', 'sf-detail-link');
+      fullLabel.dataset.button = 'secondary';
       fullLabel.href = image.src;
       detail.append(image, fullLabel);
     }
@@ -328,7 +360,7 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
     const advice = node('a', 'Call a pharmacist about dosage or interactions', 'sf-detail-link');
     advice.href = 'tel:+233502113175';
     detail.append(page, advice);
-    openDialog(detailsDialog);
+    openDialog(detailsDialog, trigger);
   }
 
   detailsDialog.addEventListener('close', () => { refreshDetailControls = undefined; });
@@ -340,10 +372,11 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
 
   function makeQuantityControls(item, controls) {
     const entry = entries.get(item.id);
-    return function renderControls(focusStep) {
+    return function renderControls(focusStep, justAdded = false) {
       controls.replaceChildren();
       if (!item.retailPickup) {
         const call = node('a', '', 'sf-enquire');
+        call.dataset.button = 'secondary';
         call.href = 'tel:+233502113175';
         call.setAttribute('aria-label', 'Call to enquire about ' + item.name);
         call.append(icon('phone'), node('span', 'Enquire'));
@@ -362,10 +395,15 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
           button.firstChild.setAttribute('aria-hidden', 'true');
         }
         button.type = 'button';
+        button.dataset.button = count ? 'icon' : 'primary';
         button.dataset.step = step;
         button.setAttribute('aria-label', (!count ? 'Add to cart: ' : step < 0 ? 'Remove one ' : 'Add one ') + item.name);
         button.disabled = step > 0 && (!canRequest(item, entry, branch.value) || count >= limit);
-        if (!count && button.disabled) button.title = 'Requires a confirmed price and branch stock';
+        if (!count && button.disabled) {
+          button.title = 'Requires a confirmed price and branch stock';
+          button.lastChild.textContent = 'Unavailable to order';
+          button.setAttribute('aria-label', 'Unavailable to order: ' + item.name);
+        }
         button.addEventListener('click', () => {
           const next = count + step;
           if (next) basket.set(item.id, next);
@@ -375,13 +413,18 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
             if (!card.contains(controls)) card.dispatchEvent(new Event('basketchange'));
           }
           if (!detailsDialog.contains(controls)) refreshDetailControls?.();
-          renderControls(step);
-          byId('basket-feedback').textContent = next + ' ' + item.name + ' in your basket.';
+          renderControls(step, !count && step > 0);
+          byId('basket-feedback').textContent = next ? next + ' ' + item.name + ' in your cart.' : item.name + ' removed from your cart.';
         });
         stepper.append(button);
         if (step < 0) stepper.append(node('span', String(count), 'sf-stepper-count'));
       }
       controls.append(stepper);
+      if (justAdded) {
+        const feedback = node('p', 'Added to cart', 'sf-add-result');
+        controls.append(feedback);
+        setTimeout(() => feedback.remove(), 2500);
+      }
       if (focusStep) (stepper.querySelector('[data-step="' + focusStep + '"]:enabled') ||
         stepper.querySelector('button:enabled'))?.focus();
     };
@@ -395,7 +438,7 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
     media.type = 'button';
     media.setAttribute('aria-label', 'View label and product details for ' + item.name);
     media.setAttribute('aria-haspopup', 'dialog');
-    media.addEventListener('click', () => showProduct(item));
+    media.addEventListener('click', () => showProduct(item, media));
     if (item.image) {
       const img = node('img');
       img.src = new URL(item.image, siteRoot);
@@ -435,8 +478,9 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
     actions.append(priceDisplay(publishedPrice(item)), controls);
     const label = node('button', 'Label & details', 'sf-label-link');
     label.type = 'button';
+    label.dataset.button = 'tertiary';
     label.setAttribute('aria-haspopup', 'dialog');
-    label.addEventListener('click', () => showProduct(item));
+    label.addEventListener('click', () => showProduct(item, label));
 
     const renderControls = makeQuantityControls(item, controls);
     el.addEventListener('basketchange', () => renderControls());

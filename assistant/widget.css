@@ -3,13 +3,11 @@
 .dek-assistant-widget form { display: flex; align-items: end; gap: .6rem; flex-wrap: wrap; }
 .dek-assistant-widget label { display: grid; gap: .3rem; flex: 1 1 15rem; font-weight: 700; }
 .dek-assistant-widget input { width: 100%; min-width: 0; min-height: 44px; padding: .55rem; border: 1px solid #95aa9b; border-radius: .4rem; font: inherit; box-sizing: border-box; }
-.dek-assistant-widget button { display: inline-block; min-height: 44px; padding: .5rem .7rem; border: 1px solid #07552f; border-radius: .4rem; background: #07552f; color: white; font: inherit; cursor: pointer; }
-.dek-assistant-widget button:disabled { opacity: .65; cursor: default; }
-.dek-assistant-widget button[type=button] { background: #fff; color: #12452f; font-size: .84rem; }
+.dek-assistant-widget [data-button] { font-size: .875rem; }
 .dek-assistant-messages { max-height: 28rem; overflow: auto; margin-block: .75rem; overflow-wrap: anywhere; }
 .dek-assistant-question { padding: .65rem; margin-left: 12%; background: #eaf2e8; border-radius: .5rem; }
 .dek-assistant-reply { padding: .5rem .75rem; margin: .6rem 0; border-left: 3px solid #07552f; background: #faf9f6; }
 .dek-assistant-reply a { display: inline-block; margin: .25rem .75rem .3rem 0; }
 .dek-assistant-reply button { display: block; margin-top: .5rem; }
 .dek-assistant-note { font-size: .85rem; color: #4f665c; }
-.dek-assistant-widget :focus-visible { outline: 3px solid #996624; outline-offset: 3px; }
+.dek-assistant-widget :focus-visible { outline: 3px solid var(--action-focus, #28634d); outline-offset: 2px; }
