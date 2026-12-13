@@ -226,16 +226,16 @@ h3 { font-size: 21px; line-height: 1.16; }
 .chat-bubble p + p { margin-top: 8px; }
 .chat-actions, .chat-prompts { display: flex; flex-wrap: wrap; gap: 6px; }
 .chat-actions  { margin-top: 5px; }
-.chat-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 3px; color: var(--green); font-weight: 700; }
+.chat-actions a:not([data-button]) { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 3px; color: var(--green); font-weight: 700; }
 .chat-prompts { padding: 0 16px 12px; }
 .chat-prompts button, .chat-reset { font-size: 14px; }
 .chat-form { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 7px; padding: 0 16px; }
-.chat-form button {
+.chat-form button:not([data-button]) {
   min-height: 46px; padding: 6px 13px; border: 0; border-radius: var(--pill-radius);
   color: var(--white); background: var(--green); font-weight: 700;
 }
-.chat-form button:hover { background: var(--dark); }
-.chat-form button:disabled { opacity: .6; cursor: wait; }
+.chat-form button:not([data-button]):hover { background: var(--dark); }
+.chat-form button:not([data-button]):disabled { opacity: .6; cursor: wait; }
 .chat-disclaimer { padding: 10px 16px 14px; line-height: 1.35; }
 
 .contact-section {

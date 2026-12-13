@@ -75,8 +75,9 @@
   <link rel="icon" href="assets/brand/dek450-mortar-and-pestle.png" type="image/png">
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="pharmacy.css?v=motion">
-  <link rel="stylesheet" href="shop/storefront.css?v=retail-3d-1">
-  <script type="module" src="shop/shop.js?v=retail-3d-1"></script>
+  <link rel="stylesheet" href="shop/storefront.css?v=action-buttons-1">
+  <link rel="stylesheet" href="action-buttons.css?v=1">
+  <script type="module" src="shop/shop.js?v=action-buttons-1"></script>
 </head>
 <body class="sf-retail">
   <a class="skip-link" href="#top">Skip to main content</a>
@@ -85,7 +86,7 @@
       <a class="sf-wordmark" href="./" aria-label="Dek450 Pharmacy home">dek450</a>
       <label class="sf-search" for="search"><span class="visually-hidden">Search the store</span><span class="sf-icon sf-icon-search" aria-hidden="true"></span><input id="search" type="search" placeholder="Search health essentials"></label>
       <a class="sf-header-branches" href="pharmacy-locations.html">Branches</a>
-      <button type="button" class="sf-basket-link" data-open-basket aria-haspopup="dialog"><span class="sf-icon sf-icon-shopping-cart" aria-hidden="true"></span> Cart <span data-cart-count>0</span></button>
+      <button type="button" class="sf-basket-link" data-button="secondary" data-open-basket aria-haspopup="dialog"><span class="sf-icon sf-icon-shopping-cart" aria-hidden="true"></span> Cart <span data-cart-count>0</span></button>
     </div>
     <nav class="sf-retail-nav" aria-label="Main navigation">
       <a href="#store-grid">Shop all</a>
@@ -104,8 +105,8 @@
           <h1 id="store-title">Everyday care, delivered.</h1>
           <p class="sf-intro">Shop health and personal-care essentials. Choose branch pickup or rider delivery for eligible items.</p>
           <div class="sf-hero-actions">
-            <a href="#store-grid">Shop essentials <span aria-hidden="true">→</span></a>
-            <a href="pharmacy-locations.html">Find a branch</a>
+            <a data-button="primary" href="#store-grid">Shop essentials <span aria-hidden="true">→</span></a>
+            <a data-button="secondary" href="pharmacy-locations.html">Find a branch</a>
           </div>
         </div>
         <div class="sf-hero-photo"><img src="assets/shop/retail-hero.webp" width="1200" height="800" alt="" fetchpriority="high"></div>
@@ -124,7 +125,7 @@
         <span class="sf-anchor" id="store-grid"></span><span class="sf-anchor" id="products"></span>
         <div class="sf-shop-heading">
           <div><h2 id="browse-title" tabindex="-1">Featured products</h2><p id="result" role="status">Browse by category or check a branch.</p></div>
-          <button type="button" class="sf-basket-link" data-open-basket aria-haspopup="dialog"><span class="sf-icon sf-icon-shopping-cart" aria-hidden="true"></span> Cart <span data-cart-count>0</span></button>
+          <button type="button" class="sf-basket-link" data-button="secondary" data-open-basket aria-haspopup="dialog"><span class="sf-icon sf-icon-shopping-cart" aria-hidden="true"></span> Cart <span data-cart-count>0</span></button>
         </div>
         <div class="sf-layout">
             <div class="sf-controls" aria-label="Filter and sort products">
@@ -134,13 +135,13 @@
               <label>Sort by<select id="sort"><option value="">Catalogue order</option><option value="name">Name A–Z</option><option value="stock">In stock first</option><option value="price">Price, low to high</option><option value="price-desc">Price, high to low</option></select></label>
               <label class="sf-checkbox"><input id="in-stock" type="checkbox"> Confirmed in stock</label>
               <label class="sf-checkbox"><input id="order-ready" type="checkbox"> Ready to order</label>
-              <button class="sf-reset" id="store-reset" type="button" hidden>Clear filters</button>
+              <button class="sf-reset" id="store-reset" type="button" data-button="tertiary" hidden>Clear filters</button>
             </div>
             <p class="sf-branch-info" id="branch-delivery-info" hidden></p>
             <p id="basket-feedback" class="visually-hidden" role="status"></p>
             <div class="sf-grid" id="store-products"></div>
             <p class="sf-empty" id="store-empty" hidden>No products match those filters.</p>
-            <button class="sf-more" id="store-more" type="button" hidden>Show more products</button>
+            <button class="sf-more" id="store-more" type="button" data-button="secondary" hidden>Show more products</button>
             <noscript><p><a href="products/index.html">Browse the product directory</a> or <a href="tel:+233502113175">call the pharmacy</a> for availability.</p></noscript>
         </div>
       </section>
@@ -154,7 +155,7 @@
       </div>
     </section>
     <dialog class="sf-drawer" id="service-drawer" aria-labelledby="service-title">
-      <div class="sf-drawer-head"><h2 id="service-title">Pharmacy support</h2><form method="dialog"><button class="sf-close" aria-label="Close pharmacy support" type="submit" autofocus>×</button></form></div>
+      <div class="sf-drawer-head"><h2 id="service-title">Pharmacy support</h2><form method="dialog"><button class="sf-close" data-button="icon" aria-label="Close pharmacy support" type="submit" autofocus><span aria-hidden="true">×</span></button></form></div>
       <div class="sf-drawer-content" id="service-content"></div>
     </dialog>
     </div>
@@ -166,19 +167,19 @@
       <div class="video-grid" aria-label="Silent pharmacy previews">
         <figure class="video-card">
           <img class="motion-preview" src="assets/motion/atxg4008.webp" loading="lazy" decoding="async" alt="Dek450 supplement display" width="360" height="270">
-          <figcaption><strong>Supplement display</strong><button class="motion-button" type="button" data-motion="assets/motion/atxg4008.gif" aria-label="Play preview of supplement display">Play preview</button></figcaption>
+          <figcaption><strong>Supplement display</strong><button class="motion-button" type="button" data-button="secondary" data-motion="assets/motion/atxg4008.gif" aria-label="Play preview of supplement display">Play preview</button></figcaption>
         </figure>
         <figure class="video-card">
           <img class="motion-preview" src="assets/motion/igdr0323.webp" loading="lazy" decoding="async" alt="Dek450 mushroom gummies" width="360" height="270">
-          <figcaption><strong>Mushroom gummies</strong><button class="motion-button" type="button" data-motion="assets/motion/igdr0323.gif" aria-label="Play preview of mushroom gummies">Play preview</button></figcaption>
+          <figcaption><strong>Mushroom gummies</strong><button class="motion-button" type="button" data-button="secondary" data-motion="assets/motion/igdr0323.gif" aria-label="Play preview of mushroom gummies">Play preview</button></figcaption>
         </figure>
         <figure class="video-card">
           <img class="motion-preview" src="assets/motion/pttr0222.webp" loading="lazy" decoding="async" alt="Dek450 bottled supplements" width="360" height="270">
-          <figcaption><strong>Bottled supplements</strong><button class="motion-button" type="button" data-motion="assets/motion/pttr0222.gif" aria-label="Play preview of bottled supplements">Play preview</button></figcaption>
+          <figcaption><strong>Bottled supplements</strong><button class="motion-button" type="button" data-button="secondary" data-motion="assets/motion/pttr0222.gif" aria-label="Play preview of bottled supplements">Play preview</button></figcaption>
         </figure>
         <figure class="video-card">
           <img class="motion-preview" src="assets/motion/pvvt4753.webp" loading="lazy" decoding="async" alt="Dek450 body care display" width="360" height="270">
-          <figcaption><strong>Body care display</strong><button class="motion-button" type="button" data-motion="assets/motion/pvvt4753.gif" aria-label="Play preview of body care display">Play preview</button></figcaption>
+          <figcaption><strong>Body care display</strong><button class="motion-button" type="button" data-button="secondary" data-motion="assets/motion/pvvt4753.gif" aria-label="Play preview of body care display">Play preview</button></figcaption>
         </figure>
       </div>
     </section>
@@ -203,22 +204,22 @@
             <img class="pharmacist-blink-pose" src="assets/assistant/pharmacist-blink.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
             <img class="pharmacist-reply-pose" src="assets/assistant/pharmacist-reply.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
           </div></div><div class="chat-identity"><strong id="pharmacy-chat-title">Dek450 Assistant</strong><small>Virtual assistant · Product and store information</small></div></div>
-          <button class="chat-reset" id="chatReset" type="button" hidden>Clear chat</button>
+          <button class="chat-reset" id="chatReset" type="button" data-button="tertiary" hidden>Clear chat</button>
         </header>
         <p class="chat-status" id="chatStatus" role="status">Ready for your question</p>
         <div class="chat-messages" id="chatMessages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions">
           <div class="message-row assistant-row"><div class="message-content"><span class="message-author">Dek450 Assistant</span><div class="chat-bubble assistant-bubble">Hello! Ask me about opening hours, directions, prescriptions, or a product by name.</div></div></div>
         </div>
         <div class="chat-prompts" role="group" aria-label="Suggested questions">
-          <button type="button" data-question="What are your opening hours?">Opening hours</button>
-          <button type="button" data-question="Where is Dek450 Pharmacy?">Directions</button>
-          <button type="button" data-question="Compare Oral Complete and SP-6 toothpaste">Compare oral care</button>
-          <button type="button" data-question="How can I ask about a prescription?">Prescriptions</button>
+          <button type="button" data-button="secondary" data-question="What are your opening hours?">Opening hours</button>
+          <button type="button" data-button="secondary" data-question="Where is Dek450 Pharmacy?">Directions</button>
+          <button type="button" data-button="secondary" data-question="Compare Oral Complete and SP-6 toothpaste">Compare oral care</button>
+          <button type="button" data-button="secondary" data-question="How can I ask about a prescription?">Prescriptions</button>
         </div>
         <form class="chat-form" id="chatForm">
           <label class="visually-hidden" for="chatInput">Your pharmacy question</label>
           <input id="chatInput" name="question" maxlength="500" placeholder="Ask about a product, price or delivery…" autocomplete="off" required>
-          <button type="submit">Send</button>
+          <button type="submit" data-button="primary">Send</button>
         </form>
         <p class="chat-disclaimer">For personal medical advice, call the pharmacy. Keep personal and prescription details out of the chat. Suggesting a topic sends only its category and product references for review.</p>
         <noscript><p class="chat-disclaimer">Call <a href="tel:+233502113175">050 211 3175</a> for help.</p></noscript>
@@ -272,17 +273,20 @@
     <dialog class="sf-drawer sf-basket" id="basket" aria-labelledby="basket-title">
       <div class="sf-drawer-head">
         <h2 id="basket-title" tabindex="-1"><span class="sf-icon sf-icon-shopping-cart" aria-hidden="true"></span> Shopping cart</h2>
-        <form method="dialog"><button class="sf-close" aria-label="Close shopping cart" type="submit" autofocus>×</button></form>
+        <form id="close-cart-form" method="dialog"><button class="sf-close" data-button="icon" aria-label="Close shopping cart" type="submit" autofocus><span aria-hidden="true">×</span></button></form>
       </div>
       <div class="sf-drawer-content">
         <div id="cart-step">
           <p class="sf-bag-status" id="bag-status" role="status">Your cart is empty.</p>
           <ul class="sf-bag-list" id="bag"></ul>
           <p class="sf-cart-subtotal" id="cart-subtotal" hidden><strong>Subtotal</strong><strong id="cart-subtotal-amount"></strong></p>
-          <button class="sf-action sf-checkout" id="start-checkout" type="button" disabled>Checkout <span aria-hidden="true">→</span></button>
+          <div class="button-actions stack sf-cart-actions">
+            <button form="close-cart-form" type="submit" data-button="secondary">Continue shopping</button>
+            <button class="sf-action sf-checkout" id="start-checkout" type="button" data-button="primary" disabled>Go to checkout <span aria-hidden="true">→</span></button>
+          </div>
         </div>
         <div id="checkout-step" hidden>
-          <button type="button" class="sf-back-button" id="back-to-cart">← Back to cart</button>
+          <button type="button" class="sf-back-button" id="back-to-cart" data-button="tertiary"><span aria-hidden="true">←</span> Back to cart</button>
           <h3 id="checkout-heading" tabindex="-1">Checkout</h3>
           <label class="sf-drawer-branch">Order from <select id="checkout-branch"><option value="klagon">Klagon Branch</option><option value="tamale">Tamale Branch</option></select></label>
           <fieldset class="sf-fulfillment">
@@ -305,25 +309,25 @@
             <div id="delivery-fee-row" hidden><dt>Delivery fee</dt><dd id="delivery-fee"></dd></div>
             <div class="sf-summary-total"><dt>Estimated total</dt><dd id="total"></dd></div>
           </dl>
-          <button class="sf-action sf-checkout" id="submit-request" type="button" disabled><span class="sf-icon sf-icon-receipt-text" aria-hidden="true"></span> Continue to WhatsApp</button>
+          <button class="sf-action sf-checkout" id="submit-request" type="button" data-button="primary" disabled><span class="sf-icon sf-icon-receipt-text" aria-hidden="true"></span> <span id="submit-request-label">Continue to WhatsApp</span></button>
           <p class="sf-note" id="order-note">The branch confirms your order and how to pay.</p>
           <a class="sf-help-link" href="tel:+233502113175">Call the pharmacy · 050 211 3175</a>
         </div>
       </div>
     </dialog>
     <dialog class="sf-drawer sf-detail" id="product-details" aria-labelledby="detail-title">
-      <div class="sf-drawer-head"><h2 id="detail-title">Product label</h2><form method="dialog"><button class="sf-close" aria-label="Close product details" type="submit" autofocus>×</button></form></div>
+      <div class="sf-drawer-head"><h2 id="detail-title">Product label</h2><form method="dialog"><button class="sf-close" data-button="icon" aria-label="Close product details" type="submit" autofocus><span aria-hidden="true">×</span></button></form></div>
       <div class="sf-drawer-content" id="detail-content"></div>
     </dialog>
   </main>
   <section class="supply-section" id="medical-supplies" aria-labelledby="supply-title">
     <div class="supply-copy"><h2 id="supply-title">Medical supplies for businesses</h2><p>Our medical supply business serves clinics, pharmacies, and care providers with product sourcing and bulk supply inquiries.</p></div>
     <div class="supply-actions">
-      <a class="supply-cta" data-supply-site href="https://pkgreene.com/">Visit Medical Supplies <span aria-hidden="true">↗</span></a>
+      <a class="supply-cta" data-button="primary" data-supply-site href="https://pkgreene.com/">Visit Medical Supplies <span aria-hidden="true">↗</span></a>
       <a class="supply-phone" href="tel:+233502113175"><svg class="contact-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.15 2.9H5.3A2.3 2.3 0 0 0 3 5.5a18.3 18.3 0 0 0 15.5 15.5 2.3 2.3 0 0 0 2.6-2.3v-1.85a1.7 1.7 0 0 0-1.4-1.67l-3.04-.49a1.7 1.7 0 0 0-1.48.48l-1.08 1.08a13.48 13.48 0 0 1-6.35-6.35l1.08-1.08a1.7 1.7 0 0 0 .48-1.48L8.82 4.3a1.7 1.7 0 0 0-1.67-1.4Z"/></svg> Discuss a supply order</a>
     </div>
   </section>
   <footer class="simple-footer"><a class="brand footer-brand" href="#top"><span class="brand-mark"><img class="dek-logo-mark" src="assets/brand/dek450-mortar-and-pestle.png" alt="" width="64" height="64"></span><span>Dek450<span class="brand-sub">PHARMACY LIMITED</span></span></a><nav aria-label="Footer navigation"><a href="shop/">Shop &amp; pickup</a><a href="#contact">Directions</a><a href="https://pkgreene.com/">Medical supplies <span aria-hidden="true">↗</span></a></nav><small>© <span id="year"></span> Dek450 Pharmacy Limited</small></footer>
-  <script type="module" src="script.js?v=learning-1"></script>
+  <script type="module" src="script.js?v=action-buttons-1"></script>
 </body>
 </html>

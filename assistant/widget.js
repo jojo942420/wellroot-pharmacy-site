@@ -28,14 +28,21 @@ if (host) {
   label.append(input);
   const submit = element('button', 'Send');
   submit.type = 'submit';
+  submit.dataset.button = 'primary';
   const reset = element('button', 'Clear chat');
   reset.type = 'button';
+  reset.dataset.button = 'tertiary';
   const status = element('p', '');
   status.setAttribute('role', 'status');
   form.append(label, submit, reset);
   widget.append(messages, form, status, element('p', 'For personal medical advice, speak with a pharmacist. Keep personal and prescription details out of the chat.', 'dek-assistant-note'));
   host.append(widget);
   let activeRequest;
+  function setBusy(busy) {
+    submit.disabled = busy;
+    submit.setAttribute('aria-busy', String(busy));
+    submit.textContent = busy ? 'Sending…' : 'Send';
+  }
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (activeRequest || !input.value.trim()) return;
@@ -43,7 +50,7 @@ if (host) {
     input.value = '';
     const request = new AbortController();
     activeRequest = request;
-    submit.disabled = true;
+    setBusy(true);
     messages.append(element('p', question, 'dek-assistant-question'));
     status.textContent = 'Preparing your reply…';
     try {
@@ -56,11 +63,13 @@ if (host) {
         if (!href) continue;
         const link = element('a', action.label);
         link.href = href;
+        link.dataset.button = 'secondary';
         reply.append(link);
       }
       if (answer.allowFeedback) {
         const feedback = element('button', 'Suggest this topic for review');
         feedback.type = 'button';
+        feedback.dataset.button = 'tertiary';
         feedback.title = 'Sends only a topic and catalogue references, without your message.';
         feedback.addEventListener('click', async () => {
           feedback.disabled = true;
@@ -76,7 +85,7 @@ if (host) {
     } finally {
       if (activeRequest === request) {
         activeRequest = null;
-        submit.disabled = false;
+        setBusy(false);
       }
     }
   });
@@ -84,7 +93,7 @@ if (host) {
     activeRequest?.abort();
     activeRequest = null;
     assistant.reset();
-    submit.disabled = false;
+    setBusy(false);
     messages.replaceChildren(element('p', 'Ask about this product or a branch.'));
     status.textContent = '';
     input.value = '';

@@ -38,6 +38,7 @@ function addChatMessage(lines, kind, actions = []) {
       if (!href) continue;
       anchor.href = href;
       anchor.textContent = action.label;
+      anchor.dataset.button = 'secondary';
       if (action.href.startsWith('https:')) {
         anchor.target = '_blank';
         anchor.rel = 'noopener noreferrer';
@@ -62,6 +63,12 @@ let activeChatRequest = null;
 const sendChat = chatForm.querySelector('button[type=submit]');
 let portraitTimer;
 
+function setChatBusy(busy) {
+  sendChat.disabled = busy;
+  sendChat.setAttribute('aria-busy', String(busy));
+  sendChat.textContent = busy ? 'Sending…' : 'Send';
+}
+
 function setPharmacistState(state) {
   clearTimeout(portraitTimer);
   chatStatus.textContent = pharmacistStates[state];
@@ -80,6 +87,7 @@ function showPharmacistReply(answer) {
     const feedback = document.createElement('button');
     feedback.type = 'button';
     feedback.className = 'chat-feedback';
+    feedback.dataset.button = 'tertiary';
     feedback.textContent = 'Suggest this topic for review';
     feedback.title = 'Sends only a topic and catalogue product references. Your message is not submitted.';
     feedback.addEventListener('click', async () => {
@@ -103,7 +111,7 @@ async function askDek450(question) {
 
   const request = new AbortController();
   activeChatRequest = request;
-  sendChat.disabled = true;
+  setChatBusy(true);
   addChatMessage([cleanQuestion], 'user');
   chatMessages.scrollTop = chatMessages.scrollHeight;
   chatInput.value = '';
@@ -118,7 +126,7 @@ async function askDek450(question) {
   }
   if (request.signal.aborted || !answer) return;
   activeChatRequest = null;
-  sendChat.disabled = false;
+  setChatBusy(false);
   showPharmacistReply(answer);
 }
 
@@ -136,7 +144,7 @@ chatPrompts.addEventListener('click', (event) => {
 chatReset.addEventListener('click', () => {
   activeChatRequest?.abort();
   activeChatRequest = null;
-  sendChat.disabled = false;
+  setChatBusy(false);
   setPharmacistState('ready');
   chatMessages.replaceChildren(welcomeMessage.cloneNode(true));
   chatMessages.scrollTop = 0;
