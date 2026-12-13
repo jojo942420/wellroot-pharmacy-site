@@ -315,3 +315,6 @@ h3 { font-size: 21px; line-height: 1.16; }
   .hero-feature { padding-inline: 17px; }
   .product-grid, .video-grid { grid-template-columns: minmax(0,1fr); }
 }
+
+.chat-feedback { display: block; margin-top: .7rem; padding: .4rem .55rem; border: 1px solid #cbd5cd; border-radius: .4rem; background: #fff; color: #174d3d; font: inherit; font-size: .78rem; cursor: pointer; text-align: left; }
+.chat-feedback:disabled { cursor: default; color: #4f665c; }
