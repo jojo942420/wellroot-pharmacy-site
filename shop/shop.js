@@ -62,6 +62,19 @@ const pageSize = 8;
 const grid = byId('store-products');
 const bag = byId('bag');
 const submit = byId('submit-request');
+const cartStep = byId('cart-step');
+const checkoutStep = byId('checkout-step');
+const checkoutStart = byId('start-checkout');
+
+function showCartStep(isCheckout, focus = true) {
+  cartStep.hidden = isCheckout;
+  checkoutStep.hidden = !isCheckout;
+  if (focus) (isCheckout ? byId('checkout-heading') : checkoutStart).focus();
+}
+
+checkoutStart.addEventListener('click', () => showCartStep(true));
+byId('back-to-cart').addEventListener('click', () => showCartStep(false));
+basketDialog.addEventListener('close', () => showCartStep(false, false));
 const deliveryChoice = byId('fulfillment-delivery');
 const pickupChoice = byId('fulfillment-pickup');
 const area = byId('delivery-area');
@@ -99,6 +112,7 @@ function loadBasket() {
 function init({ items, entries, delivery, availabilityUnavailable }) {
   let order = { lines: [], subtotal: 0 };
   let previousQuantity = null;
+  let refreshDetailControls;
   let zones = [];
   const publishedPrice = item => item.retailPickup ? entries.get(item.id).pricePesewas : null;
   let checkoutUrl = null;
@@ -231,7 +245,7 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
           if (next) basket.set(id, next);
           else basket.delete(id);
           renderBasket(id, step);
-          [...grid.children].forEach(card => card.dispatchEvent(new Event('basketchange')));
+          syncQuantityControls();
         });
         if (id === focusItem && !button.disabled && (!focusButton || step === focusStep)) focusButton = button;
         quantityControls.append(button);
@@ -243,6 +257,12 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
       }
       const amounts = node('div', '', 'sf-bag-amounts');
       amounts.append(quantityControls, node('strong', format(accepted * entry.pricePesewas), 'sf-line-total'));
+      if (item.image) {
+        const thumbnail = node('img', '', 'sf-bag-thumb');
+        thumbnail.src = new URL(item.image, siteRoot);
+        thumbnail.alt = '';
+        li.append(thumbnail);
+      }
       li.append(info, amounts);
       bag.append(li);
     }
@@ -254,10 +274,14 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
     }
     byId('bag-status').textContent = removed ? 'Basket adjusted for availability at this branch.'
       : (lines.length ? 'Selected branch: ' + branches[where] : 'Your basket is empty.');
-    const basketCount = byId('basket-count');
-    basketCount.textContent = quantity;
+    const counts = document.querySelectorAll('[data-cart-count]');
+    for (const count of counts) count.textContent = quantity;
+    checkoutStart.disabled = !quantity;
+    byId('cart-subtotal').hidden = !quantity;
+    byId('cart-subtotal-amount').textContent = format(total);
+    if (!quantity && !checkoutStep.hidden) showCartStep(false, false);
     if (previousQuantity !== null && previousQuantity !== quantity) {
-      animateFeedback(basketCount, [{ scale: 1 }, { scale: 1.18, offset: .4 }, { scale: 1 }]);
+      for (const count of counts) animateFeedback(count, [{ scale: 1 }, { scale: 1.18, offset: .4 }, { scale: 1 }]);
       animateFeedback(changedCount, [{ scale: .88 }, { scale: 1 }], 180);
     }
     previousQuantity = quantity;
@@ -271,7 +295,20 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
     const detail = byId('detail-content');
     byId('detail-title').textContent = item.name;
     const identifiers = node('p', [item.brand, item.category, 'Catalogue SKU: ' + item.id].filter(Boolean).join(' · '), 'sf-note');
-    detail.replaceChildren(identifiers, node('p', item.searchText));
+    const summary = node('div', '', 'sf-detail-summary');
+    if (item.image) {
+      const image = node('img', '', 'sf-detail-product');
+      image.src = new URL(item.image, siteRoot);
+      image.alt = item.name;
+      summary.append(image);
+    }
+    const purchase = node('div', '', 'sf-detail-purchase');
+    const controls = node('div', '', 'sf-card-quantity');
+    purchase.append(identifiers, priceDisplay(publishedPrice(item)), controls);
+    summary.append(purchase);
+    refreshDetailControls = makeQuantityControls(item, controls);
+    refreshDetailControls();
+    detail.replaceChildren(summary, node('p', item.searchText));
     if (item.pack) detail.append(node('p', item.pack));
     if (item.ingredients?.length) {
       const list = node('ul');
@@ -292,6 +329,62 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
     advice.href = 'tel:+233502113175';
     detail.append(page, advice);
     openDialog(detailsDialog);
+  }
+
+  detailsDialog.addEventListener('close', () => { refreshDetailControls = undefined; });
+
+  function syncQuantityControls() {
+    for (const card of grid.children) card.dispatchEvent(new Event('basketchange'));
+    refreshDetailControls?.();
+  }
+
+  function makeQuantityControls(item, controls) {
+    const entry = entries.get(item.id);
+    return function renderControls(focusStep) {
+      controls.replaceChildren();
+      if (!item.retailPickup) {
+        const call = node('a', '', 'sf-enquire');
+        call.href = 'tel:+233502113175';
+        call.setAttribute('aria-label', 'Call to enquire about ' + item.name);
+        call.append(icon('phone'), node('span', 'Enquire'));
+        controls.append(call);
+        return;
+      }
+      const count = basket.get(item.id) || 0;
+      const limit = Math.min(entry.stock[branch.value], 10);
+      const stepper = node('div', '', count ? 'sf-stepper' : '');
+      stepper.setAttribute('role', 'group');
+      stepper.setAttribute('aria-label', 'Quantity for ' + item.name);
+      for (const step of count ? [-1, 1] : [1]) {
+        const button = node('button', step < 0 ? '−' : '+', count ? '' : 'sf-add');
+        if (!count) {
+          button.replaceChildren(node('span', '+', 'sf-add-mark'), node('span', 'Add to cart'));
+          button.firstChild.setAttribute('aria-hidden', 'true');
+        }
+        button.type = 'button';
+        button.dataset.step = step;
+        button.setAttribute('aria-label', (!count ? 'Add to cart: ' : step < 0 ? 'Remove one ' : 'Add one ') + item.name);
+        button.disabled = step > 0 && (!canRequest(item, entry, branch.value) || count >= limit);
+        if (!count && button.disabled) button.title = 'Requires a confirmed price and branch stock';
+        button.addEventListener('click', () => {
+          const next = count + step;
+          if (next) basket.set(item.id, next);
+          else basket.delete(item.id);
+          renderBasket();
+          for (const card of grid.children) {
+            if (!card.contains(controls)) card.dispatchEvent(new Event('basketchange'));
+          }
+          if (!detailsDialog.contains(controls)) refreshDetailControls?.();
+          renderControls(step);
+          byId('basket-feedback').textContent = next + ' ' + item.name + ' in your basket.';
+        });
+        stepper.append(button);
+        if (step < 0) stepper.append(node('span', String(count), 'sf-stepper-count'));
+      }
+      controls.append(stepper);
+      if (focusStep) (stepper.querySelector('[data-step="' + focusStep + '"]:enabled') ||
+        stepper.querySelector('button:enabled'))?.focus();
+    };
   }
 
   function card(item) {
@@ -345,44 +438,7 @@ function init({ items, entries, delivery, availabilityUnavailable }) {
     label.setAttribute('aria-haspopup', 'dialog');
     label.addEventListener('click', () => showProduct(item));
 
-    function renderControls(focusStep) {
-      controls.replaceChildren();
-      if (!item.retailPickup) {
-        const call = node('a', '', 'sf-enquire');
-        call.href = 'tel:+233502113175';
-        call.setAttribute('aria-label', 'Call to enquire about ' + item.name);
-        call.append(icon('phone'));
-        controls.append(call);
-        return;
-      }
-      const count = basket.get(item.id) || 0;
-      const limit = Math.min(available, 10);
-      const stepper = node('div', '', count ? 'sf-stepper' : '');
-      stepper.setAttribute('role', 'group');
-      stepper.setAttribute('aria-label', 'Quantity for ' + item.name);
-      for (const step of count ? [-1, 1] : [1]) {
-        const button = node('button', step < 0 ? '−' : '+', count ? '' : 'sf-add');
-        button.type = 'button';
-        button.dataset.step = step;
-        button.setAttribute('aria-label', (step < 0 ? 'Remove one ' : 'Add one ') + item.name);
-        button.disabled = step > 0 && (!canRequest(item, entry, branch.value) || count >= limit);
-        if (!count && button.disabled) button.title = 'Requires a confirmed price and branch stock';
-        button.addEventListener('click', () => {
-          const next = count + step;
-          if (next) basket.set(item.id, next);
-          else basket.delete(item.id);
-          renderBasket();
-          renderControls(step);
-          byId('basket-feedback').textContent = next + ' ' + item.name + ' in your basket.';
-        });
-        stepper.append(button);
-        if (step < 0) stepper.append(node('span', String(count), 'sf-stepper-count'));
-      }
-      controls.append(stepper);
-      if (focusStep) (stepper.querySelector('[data-step="' + focusStep + '"]:enabled') ||
-        stepper.querySelector('button:enabled'))?.focus();
-    }
-
+    const renderControls = makeQuantityControls(item, controls);
     el.addEventListener('basketchange', () => renderControls());
     renderControls();
     body.append(actions, label);

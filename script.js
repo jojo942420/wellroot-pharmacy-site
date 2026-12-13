@@ -1,43 +1,5 @@
 import { loadProductIndex } from './shop/model.js?v=4';
 
-const toggle = document.querySelector('.menu-toggle');
-const navigation = document.querySelector('#primary-nav');
-
-function setMenu(expanded) {
-  toggle.setAttribute('aria-expanded', String(expanded));
-  toggle.setAttribute('aria-label', expanded ? 'Close navigation' : 'Open navigation');
-  navigation.classList.toggle('open', expanded);
-}
-
-toggle.addEventListener('click', () => {
-  setMenu(toggle.getAttribute('aria-expanded') !== 'true');
-});
-
-navigation.addEventListener('click', (event) => {
-  const link = event.target.closest('a');
-  if (!link || toggle.getAttribute('aria-expanded') !== 'true') return;
-
-  const target = document.getElementById(link.hash.slice(1));
-  setMenu(false);
-  if (target) {
-    target.setAttribute('tabindex', '-1');
-    target.focus({ preventScroll: true });
-  }
-});
-
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-    setMenu(false);
-    toggle.focus();
-  }
-});
-
-document.addEventListener('click', (event) => {
-  if (toggle.getAttribute('aria-expanded') === 'true' && !event.target.closest('.site-header')) setMenu(false);
-});
-
-window.matchMedia('(max-width: 740px)').addEventListener('change', () => setMenu(false));
-
 function normalizeSearch(value) {
   return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f’']/g, '')
     .replace(/[^a-z0-9]+/g, ' ').trim();
