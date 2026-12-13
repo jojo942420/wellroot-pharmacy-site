@@ -48,6 +48,9 @@ export function connectAssistant() {
         if (!response.ok) throw new Error('Research unavailable');
         const research = await response.json();
         if (!Array.isArray(research.replies) || !Array.isArray(research.actions)) throw new Error('Invalid research response');
+        if (Array.isArray(research.productIds) && research.productIds.length) {
+          assistant.setProducts(research.productIds.filter(id => catalogue.items.some(item => item.id === id)));
+        }
         return { ...answer, ...research, allowFeedback: true };
       } catch {
         return { ...answer, replies: [...answer.replies, knowledgeAvailable
