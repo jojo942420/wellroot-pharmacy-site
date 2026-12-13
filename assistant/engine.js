@@ -58,7 +58,7 @@ export function createAssistant() {
       const now = Date.now();
       const response = (replies, actions = [], extra = {}) => ({
         replies, actions, matched: true, productIds: previousProducts, branch: previousBranch,
-        gap: 'unclear-question', ...extra,
+        gap: 'unclear-question', research: false, escalation: false, ...extra,
       });
       const safety = safetyRoute(question);
       if (safety === 'urgent') return response(['This may need urgent medical attention. Contact emergency services or go to the nearest emergency department now.'], [phone], { escalation: true });

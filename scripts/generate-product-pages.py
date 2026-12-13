@@ -42,6 +42,10 @@ def document(path, title, description, body, image=""):
     brand = escape(BRAND)
     shop_link = '<a href="../shop/">Shop &amp; pickup</a>' if PHARMACY else ""
     social_image = f'\n  <meta property="og:image" content="{ORIGIN}/{escape(image)}">' if image else ""
+    assistant = ('\n  <link rel="stylesheet" href="../assistant/widget.css?v=learning-1">'
+                 '\n  <script type="module" src="../assistant/widget.js?v=learning-1"></script>'
+                 if PHARMACY and path != "products/index.html" else "")
+    product_context = f' data-product-id="{escape(Path(path).stem)}"' if assistant else ""
     return f'''<!doctype html>
 <html lang="en-GH">
 <head>
@@ -54,7 +58,7 @@ def document(path, title, description, body, image=""):
   <meta property="og:title" content="{escape(title)}">
   <meta property="og:description" content="{escape(description)}">
   <meta property="og:url" content="{canonical}">{social_image}
-  <link rel="stylesheet" href="../product-pages.css">
+  <link rel="stylesheet" href="../product-pages.css">{assistant}
 </head>
 <body>
   <header><nav class="wrap" aria-label="Main navigation">
@@ -62,7 +66,7 @@ def document(path, title, description, body, image=""):
     <a href="index.html">All products</a>
     {shop_link}
   </nav></header>
-  <main class="wrap">
+  <main class="wrap"{product_context}>
 {body}
   </main>
 </body>
