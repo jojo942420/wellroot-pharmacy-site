@@ -218,6 +218,21 @@ function init(baseCatalogue, retail) {
     return price;
   }
 
+  function stockStatus(entry, where) {
+    const quantity = entry.stock[where];
+    if (quantity == null) return ['Check stock', 'unknown'];
+    if (quantity === 0) return ['Out of stock', 'out'];
+    if (quantity <= 5) return ['Low stock · ' + quantity + ' left', 'low'];
+    return ['In stock', 'in'];
+  }
+
+  function enquiryLink(item) {
+    const call = node('a', 'Enquire', 'sf-enquire-link');
+    call.href = 'tel:+233502113175';
+    call.setAttribute('aria-label', 'Call to enquire about ' + item.name);
+    return call;
+  }
+
   function renderOrder() {
     const where = branch.value;
     if (deliveryChoice.disabled && deliveryChoice.checked) pickupChoice.checked = true;
@@ -412,7 +427,10 @@ function init(baseCatalogue, retail) {
     }
     const purchase = node('div', '', 'sf-detail-purchase');
     const controls = node('div', '', 'sf-card-quantity');
-    purchase.append(identifiers, priceDisplay(publishedPrice(item)), controls);
+    const [status] = stockStatus(entries.get(item.id), branch.value);
+    purchase.append(identifiers, priceDisplay(publishedPrice(item)),
+      node('p', status + ' · ' + branches[branch.value], 'sf-note'), controls);
+    if (!item.retailPickup) purchase.append(enquiryLink(item));
     summary.append(purchase);
     refreshDetailControls = makeQuantityControls(item, controls);
     refreshDetailControls();
@@ -451,14 +469,6 @@ function init(baseCatalogue, retail) {
     const entry = entries.get(item.id);
     return function renderControls(focusStep) {
       controls.replaceChildren();
-      if (!item.retailPickup) {
-        const call = node('a', '', 'sf-enquire');
-        call.href = 'tel:+233502113175';
-        call.setAttribute('aria-label', 'Call to enquire about ' + item.name);
-        call.append(icon('phone'), node('span', 'Enquire'));
-        controls.append(call);
-        return;
-      }
       const count = basket.get(item.id) || 0;
       const limit = Math.min(entry.stock[branch.value], 10);
       const stepper = node('div', '', count ? 'sf-stepper' : '');
@@ -467,14 +477,16 @@ function init(baseCatalogue, retail) {
       for (const step of count ? [-1, 1] : [1]) {
         const button = node('button', step < 0 ? '−' : '+', count ? '' : 'sf-add');
         if (!count) {
-          button.replaceChildren(node('span', '+', 'sf-add-mark'), node('span', 'Add to cart'));
-          button.firstChild.setAttribute('aria-hidden', 'true');
+          const mark = node('span', '+', 'sf-add-mark');
+          mark.setAttribute('aria-hidden', 'true');
+          button.replaceChildren(mark);
         }
         button.type = 'button';
         button.dataset.step = step;
         button.setAttribute('aria-label', (!count ? 'Add to cart: ' : step < 0 ? 'Remove one ' : 'Add one ') + item.name);
         button.disabled = step > 0 && (!availableToOrder(item, entry, branch.value) || count >= limit);
-        if (!count && button.disabled) button.title = 'Requires a confirmed price and branch stock';
+        if (!count && button.disabled) button.title = !item.retailPickup
+          ? 'Available by enquiry' : 'Unavailable for this branch';
         button.addEventListener('click', () => {
           const next = count + step;
           if (next) basket.set(item.id, next);
@@ -498,9 +510,10 @@ function init(baseCatalogue, retail) {
 
   function card(item) {
     const entry = entries.get(item.id);
-    const available = entry.stock[branch.value];
+    const [status, tone] = stockStatus(entry, branch.value);
     const el = node('article', '', 'sf-product');
     el.dataset.product = item.id;
+    const gallery = node('div', '', 'sf-card-media');
     const media = node('button', '', 'sf-product-photo');
     media.type = 'button';
     media.setAttribute('aria-label', 'View label and product details for ' + item.name);
@@ -513,6 +526,8 @@ function init(baseCatalogue, retail) {
       img.loading = 'lazy';
       img.decoding = 'async';
       media.append(img);
+    } else {
+      media.append(icon('package'));
     }
     if (item.label) {
       const back = node('img', '', 'sf-photo-back');
@@ -524,8 +539,10 @@ function init(baseCatalogue, retail) {
       back.addEventListener('load', () => { media.dataset.labelReady = 'true'; }, { once: true });
       media.append(back);
     }
-    if (available > 0) media.append(node('span', 'Actual Store Stock', 'sf-stock-badge'));
-    el.append(media);
+    const badge = node('span', status, 'sf-stock-badge');
+    badge.dataset.stock = tone;
+    gallery.append(media, badge);
+    el.append(gallery);
 
     const body = node('div', '', 'sf-product-main');
     const title = node('h3');
@@ -534,12 +551,6 @@ function init(baseCatalogue, retail) {
     title.append(page);
     body.append(node('p', item.brand || item.category, 'sf-product-group'), title);
     if (item.pack) body.append(node('p', item.pack, 'sf-pack'));
-    const status = available === null ? 'Check branch stock' : available ? 'In stock at this branch' : 'Out of stock at this branch';
-    const stock = node('p', '', 'sf-stock');
-    stock.append(icon('package'), node('span', status));
-    if (available > 0) stock.dataset.confirmed = 'true';
-    body.append(stock);
-
     const actions = node('div', '', 'sf-card-actions');
     const controls = node('div', '', 'sf-card-quantity');
     actions.append(priceDisplay(publishedPrice(item)), controls);
@@ -551,8 +562,11 @@ function init(baseCatalogue, retail) {
     const renderControls = makeQuantityControls(item, controls);
     el.addEventListener('basketchange', () => renderControls());
     renderControls();
-    body.append(actions, label);
-    el.append(body);
+    const links = node('div', '', 'sf-card-links');
+    links.append(label);
+    if (!item.retailPickup) links.append(enquiryLink(item));
+    body.append(links);
+    el.append(body, actions);
     return el;
   }
 
