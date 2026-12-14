@@ -54,8 +54,6 @@ document.querySelectorAll('[data-service]').forEach(button => button.addEventLis
 }));
 const branch = byId('branch');
 const sort = byId('sort');
-const onlyStock = byId('in-stock');
-const orderReady = byId('order-ready');
 const more = byId('store-more');
 const reset = byId('store-reset');
 const categoryLinks = [...document.querySelectorAll('[data-store-category]')];
@@ -212,7 +210,6 @@ function init(baseCatalogue, retail) {
   }
 
   function priceDisplay(pesewas) {
-    if (pesewas === null) return node('span', 'Price on enquiry', 'sf-price-pending');
     const price = node('span', '', 'sf-unit-price');
     price.append(node('span', '₵', 'sf-currency'), node('span', amounts.format(pesewas / 100)));
     return price;
@@ -224,13 +221,6 @@ function init(baseCatalogue, retail) {
     if (quantity === 0) return ['Out of stock', 'out'];
     if (quantity <= 5) return ['Low stock · ' + quantity + ' left', 'low'];
     return ['In stock', 'in'];
-  }
-
-  function enquiryLink(item) {
-    const call = node('a', 'Enquire', 'sf-enquire-link');
-    call.href = 'tel:+233502113175';
-    call.setAttribute('aria-label', 'Call to enquire about ' + item.name);
-    return call;
   }
 
   function renderOrder() {
@@ -426,14 +416,19 @@ function init(baseCatalogue, retail) {
       summary.append(image);
     }
     const purchase = node('div', '', 'sf-detail-purchase');
-    const controls = node('div', '', 'sf-card-quantity');
+    const price = publishedPrice(item);
     const [status] = stockStatus(entries.get(item.id), branch.value);
-    purchase.append(identifiers, priceDisplay(publishedPrice(item)),
-      node('p', status + ' · ' + branches[branch.value], 'sf-note'), controls);
-    if (!item.retailPickup) purchase.append(enquiryLink(item));
+    purchase.append(identifiers);
+    if (price != null) purchase.append(priceDisplay(price));
+    purchase.append(node('p', status + ' · ' + branches[branch.value], 'sf-note'));
+    refreshDetailControls = undefined;
+    if (price != null) {
+      const controls = node('div', '', 'sf-card-quantity');
+      purchase.append(controls);
+      refreshDetailControls = makeQuantityControls(item, controls);
+      refreshDetailControls();
+    }
     summary.append(purchase);
-    refreshDetailControls = makeQuantityControls(item, controls);
-    refreshDetailControls();
     detail.replaceChildren(summary, node('p', item.searchText));
     if (item.pack) detail.append(node('p', item.pack));
     if (item.ingredients?.length) {
@@ -485,8 +480,7 @@ function init(baseCatalogue, retail) {
         button.dataset.step = step;
         button.setAttribute('aria-label', (!count ? 'Add to cart: ' : step < 0 ? 'Remove one ' : 'Add one ') + item.name);
         button.disabled = step > 0 && (!availableToOrder(item, entry, branch.value) || count >= limit);
-        if (!count && button.disabled) button.title = !item.retailPickup
-          ? 'Available by enquiry' : 'Unavailable for this branch';
+        if (!count && button.disabled) button.title = 'Unavailable for online ordering at this branch';
         button.addEventListener('click', () => {
           const next = count + step;
           if (next) basket.set(item.id, next);
@@ -513,12 +507,17 @@ function init(baseCatalogue, retail) {
     const [status, tone] = stockStatus(entry, branch.value);
     const el = node('article', '', 'sf-product');
     el.dataset.product = item.id;
+    const open = node('a', '', 'sf-product-open');
+    open.href = productLink(item);
+    open.setAttribute('aria-label', 'View product details for ' + item.name);
+    open.setAttribute('aria-haspopup', 'dialog');
+    open.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      showProduct(item);
+    });
     const gallery = node('div', '', 'sf-card-media');
-    const media = node('button', '', 'sf-product-photo');
-    media.type = 'button';
-    media.setAttribute('aria-label', 'View label and product details for ' + item.name);
-    media.setAttribute('aria-haspopup', 'dialog');
-    media.addEventListener('click', () => showProduct(item));
+    const media = node('div', '', 'sf-product-photo');
     if (item.image) {
       const img = node('img');
       img.src = new URL(item.image, siteRoot);
@@ -541,32 +540,25 @@ function init(baseCatalogue, retail) {
     }
     const badge = node('span', status, 'sf-stock-badge');
     badge.dataset.stock = tone;
+    badge.id = 'stock-' + item.id;
+    open.setAttribute('aria-describedby', badge.id);
     gallery.append(media, badge);
-    el.append(gallery);
 
     const body = node('div', '', 'sf-product-main');
-    const title = node('h3');
-    const page = node('a', item.name);
-    page.href = productLink(item);
-    title.append(page);
-    body.append(node('p', item.brand || item.category, 'sf-product-group'), title);
+    body.append(node('p', item.brand || item.category, 'sf-product-group'), node('h3', item.name));
     if (item.pack) body.append(node('p', item.pack, 'sf-pack'));
-    const actions = node('div', '', 'sf-card-actions');
-    const controls = node('div', '', 'sf-card-quantity');
-    actions.append(priceDisplay(publishedPrice(item)), controls);
-    const label = node('button', 'Label & details', 'sf-label-link');
-    label.type = 'button';
-    label.setAttribute('aria-haspopup', 'dialog');
-    label.addEventListener('click', () => showProduct(item));
-
-    const renderControls = makeQuantityControls(item, controls);
-    el.addEventListener('basketchange', () => renderControls());
-    renderControls();
-    const links = node('div', '', 'sf-card-links');
-    links.append(label);
-    if (!item.retailPickup) links.append(enquiryLink(item));
-    body.append(links);
-    el.append(body, actions);
+    open.append(gallery, body);
+    el.append(open);
+    const price = publishedPrice(item);
+    if (price != null) {
+      const actions = node('div', '', 'sf-card-actions');
+      const controls = node('div', '', 'sf-card-quantity');
+      actions.append(priceDisplay(price), controls);
+      const renderControls = makeQuantityControls(item, controls);
+      el.addEventListener('basketchange', () => renderControls());
+      renderControls();
+      el.append(actions);
+    }
     return el;
   }
 
@@ -574,8 +566,6 @@ function init(baseCatalogue, retail) {
     const available = item => entries.get(item.id).stock[branch.value] > 0;
     const found = items.filter(item => (!category.value || item.category === category.value)
       && (!healthGoal.value || item.category === goals.get(healthGoal.value))
-      && (!onlyStock.checked || available(item))
-      && (!orderReady.checked || availableToOrder(item, entries.get(item.id), branch.value))
       && matches(item, search.value));
     if (sort.value === 'name') found.sort((a, b) => a.name.localeCompare(b.name, 'en-GH'));
     if (sort.value === 'stock') found.sort((a, b) => Number(available(b)) - Number(available(a)));
@@ -604,11 +594,8 @@ function init(baseCatalogue, retail) {
       ? found.length + (found.length === 1 ? ' product' : ' products')
       : 'Showing ' + showing + ' of ' + found.length + ' products';
     more.hidden = showing >= found.length;
-    reset.hidden = !(search.value.trim() || category.value || healthGoal.value || onlyStock.checked || orderReady.checked || sort.value);
+    reset.hidden = !(search.value.trim() || category.value || healthGoal.value || sort.value);
     byId('store-empty').hidden = found.length > 0;
-    byId('store-empty').textContent = orderReady.checked
-      ? 'No products are ready to order with these filters. Call the branch to check availability.'
-      : 'No products match those filters.';
     categoryLinks.forEach(link => {
       if (link.dataset.storeCategory === category.value) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
@@ -624,7 +611,7 @@ function init(baseCatalogue, retail) {
   search.addEventListener('keydown', event => {
     if (event.key === 'Enter') byId('browse-title').focus();
   });
-  [category, healthGoal, sort, onlyStock, orderReady].forEach(control => control.addEventListener('change', refresh));
+  [category, healthGoal, sort].forEach(control => control.addEventListener('change', refresh));
   function switchBranch() { updateDeliveryOptions(); renderBasket(); refresh(); }
   branch.addEventListener('change', switchBranch);
   drawerBranch.addEventListener('change', () => { branch.value = drawerBranch.value; switchBranch(); });
@@ -635,8 +622,6 @@ function init(baseCatalogue, retail) {
     category.value = '';
     healthGoal.value = '';
     sort.value = '';
-    onlyStock.checked = false;
-    orderReady.checked = false;
     refresh();
     category.focus();
   });
@@ -644,7 +629,7 @@ function init(baseCatalogue, retail) {
     const first = grid.children.length;
     visibleCount += pageSize;
     renderProducts({ append: true });
-    grid.children[first]?.querySelector('h3 a').focus();
+    grid.children[first]?.querySelector('.sf-product-open')?.focus();
   });
   categoryLinks.forEach(link => link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
@@ -652,7 +637,6 @@ function init(baseCatalogue, retail) {
     search.value = '';
     category.value = link.dataset.storeCategory;
     healthGoal.value = '';
-    onlyStock.checked = false;
     refresh();
     byId('browse-title').focus();
   }));
@@ -682,7 +666,7 @@ function init(baseCatalogue, retail) {
     if (focusedCard) {
       const newCard = [...grid.children].find(card => card.dataset.product === focusedCard.dataset.product);
       const replacement = [...(newCard?.querySelectorAll('button, a') ?? [])].find(control => focusLabel && control.getAttribute('aria-label') === focusLabel);
-      (replacement ?? newCard?.querySelector('h3 a') ?? byId('browse-title')).focus({ preventScroll: true });
+      (replacement ?? newCard?.querySelector('.sf-product-open') ?? byId('browse-title')).focus({ preventScroll: true });
     }
     if (detailsDialog.open && detailId) {
       const item = byProduct.get(detailId);

@@ -75,9 +75,9 @@
   <link rel="icon" href="assets/brand/dek450-mortar-and-pestle.png" type="image/png">
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="pharmacy.css?v=motion">
-  <link rel="stylesheet" href="shop/storefront.css?v=green-price-1">
+  <link rel="stylesheet" href="shop/storefront.css?v=category-photos-1">
   <link rel="stylesheet" href="assistant/widget.css?v=instant-1">
-  <script type="module" src="shop/shop.js?v=green-price-1"></script>
+  <script type="module" src="shop/shop.js?v=category-photos-1"></script>
 </head>
 <body class="sf-retail">
   <a class="skip-link" href="#top">Skip to main content</a>
@@ -113,13 +113,13 @@
       </section>
       <h2 class="sf-category-title" id="category-title">Shop by category</h2>
       <nav class="sf-categories" aria-labelledby="category-title">
-        <a href="shop/?category=Skin%20%26%20body%20care#store-grid" data-store-category="Skin &amp; body care"><span class="sf-icon sf-icon-sparkles" aria-hidden="true"></span>Skin &amp; body</a>
-        <a href="shop/?category=Vitamins#store-grid" data-store-category="Vitamins"><span class="sf-icon sf-icon-pill" aria-hidden="true"></span>Vitamins</a>
-        <a href="shop/?category=Other%20supplements#store-grid" data-store-category="Other supplements"><span class="sf-icon sf-icon-leaf" aria-hidden="true"></span>Supplements</a>
-        <a href="shop/?category=Probiotics#store-grid" data-store-category="Probiotics"><span class="sf-icon sf-icon-heart-pulse" aria-hidden="true"></span>Probiotics</a>
-        <a href="shop/?category=Women%E2%80%99s%20%26%20men%E2%80%99s%20wellness#store-grid" data-store-category="Women’s &amp; men’s wellness"><span class="sf-icon sf-icon-heart-pulse" aria-hidden="true"></span>Wellness</a>
-        <a href="shop/?category=Oral%20care#store-grid" data-store-category="Oral care"><span class="sf-icon sf-icon-smile" aria-hidden="true"></span>Oral care</a>
-        <a href="shop/?category=Home%20fragrance#store-grid" data-store-category="Home fragrance"><span class="sf-icon sf-icon-flower-2" aria-hidden="true"></span>Home fragrance</a>
+        <a href="shop/?category=Skin%20%26%20body%20care#store-grid" data-store-category="Skin &amp; body care"><img src="assets/catalog-shelf/serum-alt.webp" width="160" height="110" alt="" loading="lazy" decoding="async"><span>Skin &amp; body</span></a>
+        <a href="shop/?category=Vitamins#store-grid" data-store-category="Vitamins"><img src="assets/shop/vitamin-dha-display.webp" width="160" height="110" alt="" loading="lazy" decoding="async"><span>Vitamins</span></a>
+        <a href="shop/?category=Other%20supplements#store-grid" data-store-category="Other supplements"><img src="assets/shop/mushroom-gummies.webp" width="160" height="110" alt="" loading="lazy" decoding="async"><span>Supplements</span></a>
+        <a href="shop/?category=Probiotics#store-grid" data-store-category="Probiotics"><img src="assets/shop/probiotic-gummies.webp" width="160" height="110" alt="" loading="lazy" decoding="async"><span>Probiotics</span></a>
+        <a href="shop/?category=Women%E2%80%99s%20%26%20men%E2%80%99s%20wellness#store-grid" data-store-category="Women’s &amp; men’s wellness"><img src="assets/shop/mens-fertility.webp" width="160" height="110" alt="" loading="lazy" decoding="async"><span>Wellness</span></a>
+        <a href="shop/?category=Oral%20care#store-grid" data-store-category="Oral care"><img src="assets/shop/oral-care-display.webp" width="160" height="110" alt="" loading="lazy" decoding="async"><span>Oral care</span></a>
+        <a href="shop/?category=Home%20fragrance#store-grid" data-store-category="Home fragrance"><img src="assets/shop/loris-diffuser.webp" width="160" height="110" alt="" loading="lazy" decoding="async"><span>Home fragrance</span></a>
       </nav>
       <section class="sf-store" id="unified-pharmacy-catalog" aria-labelledby="browse-title">
         <span class="sf-anchor" id="store-grid"></span><span class="sf-anchor" id="products"></span>
@@ -133,8 +133,6 @@
               <label>Branch<select id="branch"><option value="klagon">Klagon, Tema</option><option value="tamale">Tamale</option></select></label>
               <label>Health goal<select id="health-goal"><option value="">All goals</option></select></label>
               <label>Sort by<select id="sort"><option value="">Catalogue order</option><option value="name">Name A–Z</option><option value="stock">In stock first</option><option value="price">Price, low to high</option><option value="price-desc">Price, high to low</option></select></label>
-              <label class="sf-checkbox"><input id="in-stock" type="checkbox"> Confirmed in stock</label>
-              <label class="sf-checkbox"><input id="order-ready" type="checkbox"> Ready to order</label>
               <button class="sf-reset" id="store-reset" type="button" hidden>Clear filters</button>
             </div>
             <p class="sf-branch-info" id="branch-delivery-info" hidden></p>
