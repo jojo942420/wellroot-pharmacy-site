@@ -1,15 +1,26 @@
-.dek-assistant-widget { margin-top: 2rem; padding: 1rem 1.25rem; background: #fff; border: 1px solid #d8e1d8; border-radius: .75rem; }
-.dek-assistant-widget summary { color: #12452f; font-size: 1.15rem; font-weight: 800; cursor: pointer; min-height: 44px; }
-.dek-assistant-widget form { display: flex; align-items: end; gap: .6rem; flex-wrap: wrap; }
-.dek-assistant-widget label { display: grid; gap: .3rem; flex: 1 1 15rem; font-weight: 700; }
-.dek-assistant-widget input { width: 100%; min-width: 0; min-height: 44px; padding: .55rem; border: 1px solid #95aa9b; border-radius: .4rem; font: inherit; box-sizing: border-box; }
-.dek-assistant-widget button { display: inline-block; min-height: 44px; padding: .5rem .7rem; border: 1px solid #07552f; border-radius: .4rem; background: #07552f; color: white; font: inherit; cursor: pointer; }
+.dek-assistant-home { margin-block: 2rem; }
+.dek-assistant-home .dek-assistant-widget { margin-inline: auto; max-width: 42rem; }
+.dek-assistant-widget { margin-top: 1.5rem; background: #fff; border: 1px solid #c9d6cc; border-radius: .7rem; color: #182b21; }
+.dek-assistant-widget summary { padding: .65rem .9rem; color: #12452f; font-weight: 750; cursor: pointer; min-height: 44px; }
+.dek-assistant-panel { padding: 0 .9rem .8rem; }
+.dek-assistant-widget form { display: flex; gap: .5rem; }
+.dek-assistant-widget input { min-width: 0; flex: 1; min-height: 44px; padding: .5rem .7rem; border: 1px solid #718a77; border-radius: .4rem; font: inherit; }
+.dek-assistant-widget button { min-height: 44px; padding: .45rem .8rem; border: 1px solid #12452f; border-radius: .4rem; color: #fff; background: #12452f; font: inherit; cursor: pointer; }
 .dek-assistant-widget button:disabled { opacity: .65; cursor: default; }
-.dek-assistant-widget button[type=button] { background: #fff; color: #12452f; font-size: .84rem; }
-.dek-assistant-messages { max-height: 28rem; overflow: auto; margin-block: .75rem; overflow-wrap: anywhere; }
-.dek-assistant-question { padding: .65rem; margin-left: 12%; background: #eaf2e8; border-radius: .5rem; }
-.dek-assistant-reply { padding: .5rem .75rem; margin: .6rem 0; border-left: 3px solid #07552f; background: #faf9f6; }
-.dek-assistant-reply a { display: inline-block; margin: .25rem .75rem .3rem 0; }
-.dek-assistant-reply button { display: block; margin-top: .5rem; }
-.dek-assistant-note { font-size: .85rem; color: #4f665c; }
-.dek-assistant-widget :focus-visible { outline: 3px solid #996624; outline-offset: 3px; }
+.dek-assistant-widget button.dek-assistant-clear { padding-inline: 0; border: 0; color: #12452f; background: none; text-decoration: underline; }
+.dek-assistant-widget [hidden] { display: none; }
+.dek-assistant-messages { max-height: 19rem; overflow: auto; overflow-wrap: anywhere; }
+.dek-assistant-messages:empty, .dek-assistant-status:empty { display: none; }
+.dek-assistant-messages:not(:empty) { margin-bottom: .75rem; }
+.dek-assistant-question { margin: .65rem 0 .5rem 12%; padding: .45rem .65rem; background: #eaf2e8; border-radius: .4rem; }
+.dek-assistant-reply { margin-bottom: .65rem; padding: .4rem .65rem; background: #f6f7f4; border-radius: .4rem; }
+.dek-assistant-reply p { margin: .3rem 0; }
+.dek-assistant-links { display: flex; flex-wrap: wrap; column-gap: .75rem; }
+.dek-assistant-widget a, .dek-branch-prices a { color: #12452f; text-decoration: underline; }
+.dek-assistant-links a { display: inline-flex; align-items: center; min-height: 24px; }
+.dek-assistant-note, .dek-assistant-status { margin: .55rem 0 0; color: #365544; font-size: .875rem; }
+.dek-assistant-widget :focus-visible { outline: 2px solid #12452f; outline-offset: 3px; }
+.dek-branch-prices dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem .7rem; }
+.dek-branch-prices dt { font-weight: 700; }
+.dek-branch-prices dd { margin: 0; }
+main[data-product-id] [hidden] { display: none; }

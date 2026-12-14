@@ -43,6 +43,8 @@ export function connectRetailTracking() {
   const message = byId('track-status');
   let activeKey = '';
   let busy = false;
+  let updateTimer;
+  let lastOrder;
   function action(label, handler) {
     const button = node('button', label);
     button.type = 'button';
@@ -94,12 +96,12 @@ export function connectRetailTracking() {
       }));
   }
 
-  async function refresh(actionName, reference) {
+  async function refresh(actionName, reference, quiet = false) {
     if (busy || !activeKey) return;
     busy = true;
     const key = activeKey;
     const [id, token] = key.split('.');
-    message.textContent = 'Checking order…';
+    if (!quiet) message.textContent = 'Checking order…';
     try {
       const order = await retailRequest('track', { id, token, action: actionName, reference });
       if (key !== activeKey) return;
@@ -108,8 +110,9 @@ export function connectRetailTracking() {
         if (url.origin !== 'https://checkout.paystack.com') throw new Error('The payment link could not be verified.');
         location.assign(url.href);
       } else {
-        render(order);
-        message.textContent = actionName === 'transfer' ? 'Reference sent. The branch will verify the transfer.' : '';
+        if (JSON.stringify(order) !== JSON.stringify(lastOrder) || actionName === 'transfer') render(order);
+        lastOrder = order;
+        if (!quiet) message.textContent = actionName === 'transfer' ? 'Reference sent. The branch will verify the transfer.' : '';
       }
     } catch (failure) {
       if (key === activeKey) message.textContent = failure.status ? failure.message : 'The order service is temporarily unavailable.';
@@ -128,13 +131,20 @@ export function connectRetailTracking() {
       return;
     }
     activeKey = key;
+    clearInterval(updateTimer);
+    updateTimer = setInterval(() => {
+      if (dialog.open && document.visibilityState === 'visible' && !body.querySelector('form:focus-within')) void refresh('status', undefined, true);
+    }, 15000);
     saveOrder(key);
     message.textContent = '';
     body.replaceChildren();
+    lastOrder = order;
     if (order) render(order);
     else void refresh('status');
   }
 
+  dialog.addEventListener('close', () => { clearInterval(updateTimer); });
+  window.addEventListener('pagehide', () => { clearInterval(updateTimer); });
   byId('open-tracking').addEventListener('click', () => {
     const recent = Object.values(savedOrders()).sort((a, b) => b.at - a.at);
     show(activeKey || recent[0]?.key);

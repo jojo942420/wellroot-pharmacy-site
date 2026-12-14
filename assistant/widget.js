@@ -1,40 +1,51 @@
-import { connectAssistant } from './client.js?v=learning-1';
-import { safeLink } from './engine.js';
+import { connectAssistant } from './client.js?v=instant-1';
+import { safeLink } from './engine.js?v=instant-1';
+import { watchLiveCatalogue } from '../shop/live-catalogue.js?v=instant-1';
 
-const host = document.querySelector('main[data-product-id]');
+const product = document.querySelector('main[data-product-id]');
+const host = document.querySelector('[data-dek-assistant]') ?? product;
+const node = (tag, text, className) => {
+  const item = document.createElement(tag);
+  if (text) item.textContent = text;
+  if (className) item.className = className;
+  return item;
+};
+
 if (host) {
   const assistant = connectAssistant();
-  const element = (tag, content, className) => {
-    const node = document.createElement(tag);
-    if (content) node.textContent = content;
-    if (className) node.className = className;
-    return node;
-  };
-  const widget = element('details', '', 'dek-assistant-widget');
+  const widget = node('details', '', 'dek-assistant-widget');
   widget.id = 'assistant';
-  widget.append(element('summary', 'Ask Dek450 about this product'));
-  const messages = element('div', '', 'dek-assistant-messages');
+  widget.append(node('summary', 'Ask Dek450'));
+  const panel = node('div', '', 'dek-assistant-panel');
+  const messages = node('div', '', 'dek-assistant-messages');
   messages.setAttribute('role', 'log');
+  messages.setAttribute('aria-label', 'Conversation');
   messages.setAttribute('aria-live', 'polite');
-  messages.setAttribute('aria-label', 'Product assistant conversation');
-  messages.append(element('p', 'Ask about the pack, listed ingredients, branch availability or delivery.'));
-  const form = element('form');
-  const label = element('label', 'Your product question');
-  const input = element('input');
+
+  const form = node('form');
+  const input = node('input');
+  input.setAttribute('aria-label', 'Ask about products, prices or delivery');
+  input.placeholder = 'Ask a question';
   input.name = 'question';
   input.required = true;
   input.maxLength = 500;
   input.autocomplete = 'off';
-  label.append(input);
-  const submit = element('button', 'Send');
+  const submit = node('button', 'Send');
   submit.type = 'submit';
-  const reset = element('button', 'Clear chat');
+  form.append(input, submit);
+  const note = node('p', 'For personal medical advice, ', 'dek-assistant-note');
+  const phone = node('a', 'call the pharmacy');
+  phone.href = 'tel:+233502113175';
+  note.append(phone, '. Keep personal details out of chat.');
+  const reset = node('button', 'Clear chat', 'dek-assistant-clear');
   reset.type = 'button';
-  const status = element('p', '');
+  reset.hidden = true;
+  const status = node('p', '', 'dek-assistant-status');
   status.setAttribute('role', 'status');
-  form.append(label, submit, reset);
-  widget.append(messages, form, status, element('p', 'For personal medical advice, speak with a pharmacist. Keep personal and prescription details out of the chat.', 'dek-assistant-note'));
+  panel.append(messages, form, status, note, reset);
+  widget.append(panel);
   host.append(widget);
+
   let activeRequest;
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -44,35 +55,29 @@ if (host) {
     const request = new AbortController();
     activeRequest = request;
     submit.disabled = true;
-    messages.append(element('p', question, 'dek-assistant-question'));
-    status.textContent = 'Preparing your reply…';
+    reset.hidden = false;
+    messages.append(node('p', question, 'dek-assistant-question'));
+    messages.scrollTop = messages.scrollHeight;
+    status.textContent = 'Checking…';
     try {
       const answer = await assistant.answer(question, request.signal);
       if (request.signal.aborted || !answer) return;
-      const reply = element('div', '', 'dek-assistant-reply');
-      for (const text of answer.replies) reply.append(element('p', text));
+      const reply = node('div', '', 'dek-assistant-reply');
+      for (const text of answer.replies) reply.append(node('p', text));
+      const links = node('div', '', 'dek-assistant-links');
       for (const action of answer.actions) {
         const href = /^tel:\+?[0-9 ]+$/.test(action.href) ? action.href : safeLink(action.href);
         if (!href) continue;
-        const link = element('a', action.label);
+        const link = node('a', action.label);
         link.href = href;
-        reply.append(link);
+        links.append(link);
       }
-      if (answer.allowFeedback) {
-        const feedback = element('button', 'Suggest this topic for review');
-        feedback.type = 'button';
-        feedback.title = 'Sends only a topic and catalogue references, without your message.';
-        feedback.addEventListener('click', async () => {
-          feedback.disabled = true;
-          try { feedback.textContent = await assistant.suggest(answer); }
-          catch { feedback.textContent = 'Could not save. Click to retry.'; feedback.disabled = false; }
-        });
-        reply.append(feedback);
-      }
+      if (links.children.length) reply.append(links);
       messages.append(reply);
-      status.textContent = 'Reply ready.';
+      messages.scrollTop = messages.scrollHeight;
+      status.textContent = '';
     } catch {
-      if (!request.signal.aborted) status.textContent = 'The assistant is unavailable. Call 050 211 3175 or try again.';
+      if (!request.signal.aborted) status.textContent = 'Chat is unavailable. Call 050 211 3175 or try again.';
     } finally {
       if (activeRequest === request) {
         activeRequest = null;
@@ -80,14 +85,81 @@ if (host) {
       }
     }
   });
+
   reset.addEventListener('click', () => {
     activeRequest?.abort();
     activeRequest = null;
     assistant.reset();
     submit.disabled = false;
-    messages.replaceChildren(element('p', 'Ask about this product or a branch.'));
+    messages.replaceChildren();
     status.textContent = '';
     input.value = '';
+    reset.hidden = true;
     input.focus();
   });
+  function openFromLink() {
+    if (location.hash === '#assistant') widget.open = true;
+  }
+  window.addEventListener('hashchange', openFromLink);
+  openFromLink();
+
+  if (product) {
+    const article = product.querySelector('article');
+    const title = article.querySelector('h1');
+    const description = article.querySelector('p');
+    const back = product.querySelector('.back');
+    const notice = node('p', 'This product is no longer listed. ', 'dek-branch-prices');
+    const browse = node('a', 'Browse the shop');
+    browse.href = new URL('../shop/', import.meta.url);
+    notice.append(browse, '.');
+    notice.hidden = true;
+    article.before(notice);
+    const prices = node('div', '', 'dek-branch-prices');
+    const identity = node('p');
+    identity.hidden = true;
+    title.after(identity);
+    const details = article.querySelector('.actions');
+    details.before(prices);
+
+    watchLiveCatalogue(live => {
+      if (!Array.isArray(live.catalogue)) return;
+      const item = live.catalogue.find(item => item.id === product.dataset.productId);
+      const hidden = !item && live.hidden?.includes(product.dataset.productId);
+      article.hidden = widget.hidden = back.hidden = Boolean(hidden);
+      notice.hidden = !hidden;
+      if (hidden) {
+        document.title = 'Product unavailable | Dek450 Pharmacy';
+        return;
+      }
+      if (!item) return;
+      document.title = item.name + ' | Dek450 Pharmacy';
+      title.textContent = item.name;
+      identity.textContent = [item.brand, item.pack, item.category].filter(Boolean).join(' · ');
+      identity.hidden = !identity.textContent;
+      const categoryLink = back.querySelector('a');
+      if (categoryLink) back.replaceChildren(categoryLink, ' / ' + item.category);
+      description.textContent = item.description || '';
+      description.hidden = !item.description;
+      const meta = document.querySelector('meta[name="description"]');
+      if (meta) meta.content = item.description || item.name + ' at Dek450 Pharmacy.';
+      const list = node('dl');
+      for (const branch of live.branches) {
+        const stock = branch.stock[item.id];
+        const name = branch.id === 'klagon' ? 'Klagon' : 'Tamale';
+        const branchTitle = node('dt', name);
+        const amount = stock?.price == null ? 'Price on enquiry' : '₵' + (stock.price / 100).toFixed(2);
+        const quantity = stock?.quantity == null ? 'Check stock' : stock.quantity > 0 ? 'In stock' : 'Out of stock';
+        const summary = node('dd', amount + ' · ' + quantity);
+        if (item.online && branch.open && stock?.price != null && stock.quantity > 0 && (branch.pickup || branch.zones.length)) {
+          const order = node('a', 'Shop ' + name);
+          const url = new URL('../shop/', import.meta.url);
+          url.search = new URLSearchParams({ product: item.id, branch: branch.id });
+          order.href = url;
+          summary.append(' · ', order);
+        }
+        list.append(branchTitle, summary);
+      }
+      prices.replaceChildren(list);
+    });
+  }
 }

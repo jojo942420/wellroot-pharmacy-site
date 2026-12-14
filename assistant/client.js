@@ -1,5 +1,6 @@
-import { createAssistant, sensitiveQuestion, TOPICS } from './engine.js';
+import { createAssistant, sensitiveQuestion } from './engine.js?v=instant-1';
 import { loadCatalogue } from '../shop/model.js';
+import { mergeLiveCatalogue, refreshLiveCatalogue } from '../shop/live-catalogue.js?v=instant-1';
 
 const API = 'https://api-v2.appdeploy.ai/app/dek450-owner-dashboard-2p5vp7';
 export function connectAssistant() {
@@ -7,23 +8,25 @@ export function connectAssistant() {
   let catalogue;
   let knowledge = [];
   let knowledgeAvailable = false;
-  let loadedAt = 0;
   let selectedBranch = '';
   async function refresh() {
-    const now = Date.now();
-    if (catalogue && now - loadedAt < 60000) return;
-    const [products, reviewed] = await Promise.allSettled([
+    const [products, live, reviewed] = await Promise.allSettled([
       loadCatalogue({ allowUnavailableStock: true }),
+      refreshLiveCatalogue(),
       fetch(API + '/api/assistant/knowledge', { cache: 'no-store', signal: AbortSignal.timeout(6000), referrerPolicy: 'no-referrer' }).then(response => {
         if (!response.ok) throw new Error('Reviewed answers unavailable');
         return response.json();
       }),
     ]);
-    catalogue = products.status === 'fulfilled' ? products.value : { items: [], entries: new Map(), delivery: {}, availabilityUnavailable: true };
-    catalogue.published = { ...Object.fromEntries(catalogue.entries), _delivery: catalogue.delivery };
+    const base = products.status === 'fulfilled' ? products.value : { items: [], entries: new Map(), delivery: {}, availabilityUnavailable: true };
+    const snapshot = live.status === 'fulfilled' ? live.value : null;
+    catalogue = mergeLiveCatalogue(base, snapshot);
+    catalogue.availabilityUnavailable = !snapshot;
+    catalogue.published = { ...Object.fromEntries(catalogue.entries), _delivery: snapshot
+      ? Object.fromEntries(snapshot.branches.map(branch => [branch.id, { pickup: branch.open && branch.pickup,
+        open: branch.open, zones: branch.zones, hours: branch.hours }])) : catalogue.delivery };
     knowledgeAvailable = reviewed.status === 'fulfilled';
     knowledge = knowledgeAvailable && Array.isArray(reviewed.value.faqs) ? reviewed.value.faqs : [];
-    loadedAt = now;
   }
   return {
     reset() { assistant.reset(); },
@@ -37,7 +40,6 @@ export function connectAssistant() {
         ...catalogue, faqs: knowledge, branch,
         productId: document.querySelector('[data-product-id]')?.dataset.productId,
       });
-      answer.allowFeedback = !answer.escalation;
       if (answer.matched) return answer;
       try {
         const response = await fetch(API + '/api/assistant/answer', {
@@ -51,22 +53,12 @@ export function connectAssistant() {
         if (Array.isArray(research.productIds) && research.productIds.length) {
           assistant.setProducts(research.productIds.filter(id => catalogue.items.some(item => item.id === id)));
         }
-        return { ...answer, ...research, allowFeedback: true };
+        return { ...answer, ...research };
       } catch {
         return { ...answer, replies: [...answer.replies, knowledgeAvailable
           ? 'External research is temporarily unavailable. You can try again or call the pharmacy.'
-          : 'Reviewed answers are temporarily unavailable. Store information remains available.'], allowFeedback: true };
+          : 'Reviewed answers are temporarily unavailable. Store information remains available.'] };
       }
-    },
-    async suggest(answer) {
-      const topic = TOPICS.includes(answer.gap) ? answer.gap : 'unclear-question';
-      const response = await fetch(API + '/api/assistant/gap', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, productIds: answer.productIds || [] }),
-        signal: AbortSignal.timeout(8000), referrerPolicy: 'no-referrer', credentials: 'omit',
-      });
-      if (!response.ok) throw new Error('The topic could not be saved. Try again.');
-      return 'Topic sent for review. Your message and personal details were not included.';
     },
   };
 }

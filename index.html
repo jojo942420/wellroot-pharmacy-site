@@ -75,8 +75,9 @@
   <link rel="icon" href="assets/brand/dek450-mortar-and-pestle.png" type="image/png">
   <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="pharmacy.css?v=motion">
-  <link rel="stylesheet" href="shop/storefront.css?v=branch-checkout-1">
-  <script type="module" src="shop/shop.js?v=branch-checkout-1"></script>
+  <link rel="stylesheet" href="shop/storefront.css?v=instant-1">
+  <link rel="stylesheet" href="assistant/widget.css?v=instant-1">
+  <script type="module" src="shop/shop.js?v=instant-1"></script>
 </head>
 <body class="sf-retail">
   <a class="skip-link" href="#top">Skip to main content</a>
@@ -190,39 +191,8 @@
       </div>
       <img class="about-photo" src="assets/shop/aj-store-display.webp" width="1000" height="563" alt="Supplement cartons displayed on a Dek450 pharmacy shelf" loading="lazy" decoding="async">
     </section>
-    <section class="assistant-section section-pad" id="assistant" aria-labelledby="assistant-title">
-      <div class="assistant-intro">
-        <h2 id="assistant-title">Ask Dek450</h2>
-        <p>Find our hours, directions, and details from the product catalog. For live stock, prices or personal advice, speak with our pharmacy team.</p>
-        <a class="assistant-call" href="tel:+233502113175"><svg class="contact-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.15 2.9H5.3A2.3 2.3 0 0 0 3 5.5a18.3 18.3 0 0 0 15.5 15.5 2.3 2.3 0 0 0 2.6-2.3v-1.85a1.7 1.7 0 0 0-1.4-1.67l-3.04-.49a1.7 1.7 0 0 0-1.48.48l-1.08 1.08a13.48 13.48 0 0 1-6.35-6.35l1.08-1.08a1.7 1.7 0 0 0 .48-1.48L8.82 4.3a1.7 1.7 0 0 0-1.67-1.4Z"/></svg> Call the pharmacy</a>
-      </div>
-      <div class="chat-card pharmacy-chat" role="region" aria-labelledby="pharmacy-chat-title">
-        <header class="chat-head">
-          <div class="chat-heading"><div class="pharmacist-portrait" id="pharmacistPortrait" data-state="ready"><div class="pharmacist-portrait-images" aria-hidden="true">
-            <img src="assets/assistant/pharmacist.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
-            <img class="pharmacist-blink-pose" src="assets/assistant/pharmacist-blink.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
-            <img class="pharmacist-reply-pose" src="assets/assistant/pharmacist-reply.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
-          </div></div><div class="chat-identity"><strong id="pharmacy-chat-title">Dek450 Assistant</strong><small>Virtual assistant · Product and store information</small></div></div>
-          <button class="chat-reset" id="chatReset" type="button" hidden>Clear chat</button>
-        </header>
-        <p class="chat-status" id="chatStatus" role="status">Ready for your question</p>
-        <div class="chat-messages" id="chatMessages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions">
-          <div class="message-row assistant-row"><div class="message-content"><span class="message-author">Dek450 Assistant</span><div class="chat-bubble assistant-bubble">Hello! Ask me about opening hours, directions, prescriptions, or a product by name.</div></div></div>
-        </div>
-        <div class="chat-prompts" role="group" aria-label="Suggested questions">
-          <button type="button" data-question="What are your opening hours?">Opening hours</button>
-          <button type="button" data-question="Where is Dek450 Pharmacy?">Directions</button>
-          <button type="button" data-question="Compare Oral Complete and SP-6 toothpaste">Compare oral care</button>
-          <button type="button" data-question="How can I ask about a prescription?">Prescriptions</button>
-        </div>
-        <form class="chat-form" id="chatForm">
-          <label class="visually-hidden" for="chatInput">Your pharmacy question</label>
-          <input id="chatInput" name="question" maxlength="500" placeholder="Ask about a product, price or delivery…" autocomplete="off" required>
-          <button type="submit">Send</button>
-        </form>
-        <p class="chat-disclaimer">For personal medical advice, call the pharmacy. Keep personal and prescription details out of the chat. Suggesting a topic sends only its category and product references for review.</p>
-        <noscript><p class="chat-disclaimer">Call <a href="tel:+233502113175">050 211 3175</a> for help.</p></noscript>
-      </div>
+    <section class="section-pad dek-assistant-home" data-dek-assistant aria-label="Store assistant">
+      <noscript><p><a href="tel:+233502113175">Call the pharmacy for help</a></p></noscript>
     </section>
     <section class="contact-section section-pad" id="contact">
       <div class="section-heading contact-heading"><h2>Visit a branch</h2><p>Find us in Klagon, Greater Accra, or Tamale.</p></div>
@@ -259,7 +229,7 @@
       <div class="contact-card">
         <h3>Contact the pharmacy</h3>
         <p>Ask about products, availability or prescriptions.</p>
-        <div class="pharmacy-hours"><div class="contact-hours-copy"><strong>Opening hours</strong><span><time datetime="08:00">8:00 AM</time>–<time datetime="22:00">10:00 PM</time> <small>Ghana time</small></span></div></div>
+        <div class="pharmacy-hours"><div class="contact-hours-copy"><strong>Opening hours</strong><span id="live-branch-hours"><time datetime="08:00">8:00 AM</time>–<time datetime="22:00">10:00 PM</time> <small>Ghana time</small></span></div></div>
         <div class="contact-methods">
           <a class="contact-method contact-whatsapp" href="https://wa.me/233533805134" target="_blank" rel="noopener noreferrer"><span class="contact-method-copy"><span>WhatsApp</span><strong data-contact-number>053 380 5134</strong></span></a>
           <a class="contact-method contact-phone" href="tel:+233502113175"><span class="contact-method-copy"><span>Call the pharmacy</span><strong data-contact-number>050 211 3175</strong></span></a>
@@ -337,6 +307,7 @@
       <div class="sf-drawer-content"><p id="track-status" role="status"></p><div id="track-details"></div></div>
     </dialog>
   <footer class="simple-footer"><a class="brand footer-brand" href="#top"><span class="brand-mark"><img class="dek-logo-mark" src="assets/brand/dek450-mortar-and-pestle.png" alt="" width="64" height="64"></span><span>Dek450<span class="brand-sub">PHARMACY LIMITED</span></span></a><nav aria-label="Footer navigation"><a href="shop/">Shop &amp; pickup</a><button type="button" class="sf-back-button" id="open-tracking">Track order</button><a href="#contact">Directions</a><a href="https://pkgreene.com/">Medical supplies <span aria-hidden="true">↗</span></a></nav><small>© <span id="year"></span> Dek450 Pharmacy Limited</small></footer>
-  <script type="module" src="script.js?v=learning-1"></script>
+  <script type="module" src="script.js?v=instant-1"></script>
+  <script type="module" src="assistant/widget.js?v=instant-1"></script>
 </body>
 </html>

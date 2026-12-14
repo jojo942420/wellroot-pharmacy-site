@@ -1,5 +1,6 @@
 import { branches, canRequest, loadCatalogue, matches, node } from './model.js?v=4';
-import { connectRetailTracking, retailRequest } from './retail.js?v=1';
+import { connectRetailTracking, retailRequest } from './retail.js?v=instant-1';
+import { mergeLiveCatalogue, productLink, refreshLiveCatalogue, watchLiveCatalogue } from './live-catalogue.js?v=instant-1';
 import { FREE_DELIVERY_THRESHOLD, quoteDelivery, whatsappOrder, zonesFor } from './checkout.js?v=1';
 
 const byId = id => document.getElementById(id);
@@ -114,30 +115,30 @@ function loadBasket() {
   return new Map();
 }
 
-function init({ items, entries, delivery, availabilityUnavailable }, retail) {
+function init(baseCatalogue, retail) {
+  let { items, entries, delivery, availabilityUnavailable } = mergeLiveCatalogue(baseCatalogue, retail);
   const branchMap = new Map((retail?.branches ?? []).map(item => [item.id, item]));
-  if (retail) {
-    for (const item of retail.items) {
-      const existing = items.find(entry => entry.id === item.id);
-      if (existing) Object.assign(existing, item, { retailPickup: true });
-      else items.push({ ...item, retailPickup: true, searchText: '' });
-      entries.set(item.id, {
-        pickup: true, stock: Object.fromEntries(retail.branches.map(itemBranch => [itemBranch.id, itemBranch.stock[item.id]?.quantity ?? null])),
-        prices: Object.fromEntries(retail.branches.map(itemBranch => [itemBranch.id, itemBranch.stock[item.id]?.price ?? null])),
-      });
-    }
-  }
   const availableToOrder = (item, entry, where) => {
     const setting = branchMap.get(where);
     if (setting && (!setting.open || (!setting.pickup && !setting.zones.length))) return false;
-    if (entry?.prices) return entry.prices[where] !== null && entry.stock[where] > 0;
+    if (entry?.live) return entry.pickup && entry.prices[where] !== null && entry.stock[where] > 0;
     return canRequest(item, entry, where);
   };
-  const liveCheckout = () => order.items?.some(({ id }) => entries.get(id)?.prices);
+  const liveCheckout = () => order.items?.some(({ id }) => entries.get(id)?.live);
   const choiceEmail = byId('payment-email');
   const addressBlock = byId('delivery-address');
-  if (retail?.methods.mobileMoney) paymentChoice.add(new Option('Mobile money service', 'mobile-money'));
-  if (retail?.methods.directTransfer) paymentChoice.add(new Option('Direct mobile money transfer', 'direct-transfer'));
+
+  function syncPaymentChoices() {
+    const selected = paymentChoice.value;
+    const methods = retail?.methods;
+    paymentChoice.replaceChildren(new Option('Pay at pickup or delivery', 'at-fulfillment'));
+    if (methods?.mobileMoney) paymentChoice.add(new Option('Mobile money service', 'mobile-money'));
+    if (methods?.directTransfer) paymentChoice.add(new Option('Direct mobile money transfer', 'direct-transfer'));
+    if ([...paymentChoice.options].some(option => option.value === selected)) paymentChoice.value = selected;
+    choiceEmail.hidden = paymentChoice.value !== 'mobile-money';
+    retailForm.elements.email.required = !choiceEmail.hidden;
+  }
+  syncPaymentChoices();
   paymentChoice.addEventListener('change', () => {
     choiceEmail.hidden = paymentChoice.value !== 'mobile-money';
     retailForm.elements.email.required = !choiceEmail.hidden;
@@ -145,16 +146,18 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
   let order = { lines: [], subtotal: 0 };
   let previousQuantity = null;
   let refreshDetailControls;
+  let detailId;
   let zones = [];
   const publishedPrice = item => {
     const entry = entries.get(item.id);
-    return item.retailPickup ? (entry.prices ? entry.prices[branch.value] : entry.pricePesewas) : null;
+    return entry?.live ? entry.prices[branch.value] : entry?.pricePesewas ?? null;
   };
   let pending;
   let busy = false;
   retailForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !liveCheckout() || placeOrder.disabled) return;
+    const previousQuote = orderQuote();
     const fields = Object.fromEntries(new FormData(retailForm));
     const shipping = deliveryChoice.checked;
     const total = order.subtotal + (shipping ? quoteDelivery(zones, area.value, order.subtotal).fee : 0);
@@ -166,8 +169,14 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
     };
     const notice = byId('order-feedback');
     busy = placeOrder.disabled = true;
-    notice.textContent = 'Sending your order…';
+    notice.textContent = 'Checking current prices and stock…';
     try {
+      await refreshLiveCatalogue();
+      if (previousQuote !== orderQuote()) {
+        notice.textContent = 'Your basket or delivery fee changed. Review the updated total before placing the order.';
+        return;
+      }
+      notice.textContent = 'Sending your order…';
       const result = await retailRequest('order', { ...payload, id: pending.id, token: pending.token });
       const key = pending.id + '.' + pending.token;
       basket.clear();
@@ -179,12 +188,18 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
       basketDialog.close();
       showTracking(key, result);
     } catch (failure) {
+      if (failure.status === 409) await refreshLiveCatalogue().catch(() => {});
       notice.textContent = failure.status ? failure.message : 'The order could not be confirmed. Retry with the same order details.';
     } finally {
       busy = false;
       renderOrder();
     }
   });
+  function orderQuote() {
+    return JSON.stringify([branch.value, deliveryChoice.checked, area.value, order.items, order.lines,
+      deliveryChoice.checked ? quoteDelivery(zones, area.value, order.subtotal).fee : 0, paymentChoice.value]);
+  }
+
   let checkoutUrl = null;
   submit.addEventListener('click', () => {
     if (checkoutUrl) location.assign(checkoutUrl);
@@ -238,7 +253,7 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
     const online = Boolean(liveCheckout());
     retailForm.hidden = !online;
     submit.hidden = online;
-    const mixed = online && order.items.some(({ id }) => !entries.get(id)?.prices);
+    const mixed = online && order.items.some(({ id }) => !entries.get(id)?.live);
     placeOrder.disabled = busy || mixed || !checkoutUrl || deliveryFee === null || (pickupChoice.disabled && deliveryChoice.disabled);
     submit.disabled = !checkoutUrl || (pickupChoice.disabled && deliveryChoice.disabled);
     addressBlock.hidden = !shipping;
@@ -259,19 +274,28 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
     if (zones.some(([name]) => name === previousZone)) area.value = previousZone;
     drawerBranch.value = branch.value;
     const summary = byId('branch-delivery-info');
-    const info = zones.length ? 'Pickup or rider delivery · Free delivery on eligible baskets from ₵400.'
+    const info = managed && !managed.pickup && !zones.length ? 'Online checkout is paused at this branch.'
+      : zones.length ? (managed?.pickup === false ? 'Rider delivery' : 'Pickup or rider delivery') + ' · Free delivery on eligible baskets from ₵400.'
       : 'Branch pickup available for eligible items.';
     summary.textContent = managed && !managed.open ? 'Online ordering is paused at this branch. ' + managed.hours
       : availabilityUnavailable && !managed
       ? 'Stock and prices are temporarily unavailable. Call the branch to confirm.'
       : [info, managed?.hours, settings.serviceNote].filter(Boolean).join(' ');
     summary.hidden = false;
+    const publicHours = byId('live-branch-hours');
+    if (publicHours && branchMap.size)
+      publicHours.textContent = [...branchMap.values()].map(item => (item.id === 'klagon' ? 'Klagon' : 'Tamale') + ' · ' + item.hours).join(' | ');
     deliveryChoice.disabled = !zones.length || (availabilityUnavailable && !managed);
     byId('delivery-choice-label').textContent = zones.length ? 'Rider delivery' : 'Rider delivery unavailable';
   }
 
   const basket = loadBasket();
-  const byProduct = new Map(items.map(item => [item.id, item]));
+  let byProduct = new Map(items.map(item => [item.id, item]));
+  function syncCategories(preferred = category.value) {
+    category.replaceChildren(new Option('All categories', ''), ...[...new Set(items.map(item => item.category))].sort()
+      .map(group => new Option(group, group)));
+    if ([...category.options].some(option => option.value === preferred)) category.value = preferred;
+  }
   const query = new URLSearchParams(location.search);
   const productId = query.get('product');
   if (Object.hasOwn(branches, query.get('branch'))) branch.value = query.get('branch');
@@ -284,11 +308,7 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
   orderReady.checked = query.get('ready') === '1';
   let visibleCount = pageSize;
   if (byProduct.has(productId)) search.value = byProduct.get(productId).name;
-  for (const group of [...new Set(items.map(item => item.category))].sort()) {
-    category.add(new Option(group, group));
-  }
-  const requestedCategory = query.get('category');
-  if ([...category.options].some(option => option.value === requestedCategory)) category.value = requestedCategory;
+  syncCategories(query.get('category'));
 
   function renderBasket(focusItem, focusStep) {
     const where = branch.value;
@@ -313,7 +333,7 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
       basket.set(id, accepted);
       const price = publishedPrice(item);
       total += accepted * price;
-      orderItems.push({ id, quantity: accepted });
+      orderItems.push({ id, quantity: accepted, unitPrice: price });
       quantity += accepted;
       lines.push(accepted + ' × ' + item.name + ' at ' + format(price));
       const li = node('li', '', 'sf-bag-item');
@@ -378,7 +398,8 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
   }
 
   function showProduct(item) {
-    const productUrl = new URL(item.image ? 'products/' + encodeURIComponent(item.id) + '.html' : '?product=' + encodeURIComponent(item.id), item.image ? siteRoot : location.href);
+    const productUrl = productLink(item);
+    detailId = item.id;
     const detail = byId('detail-content');
     byId('detail-title').textContent = item.name;
     const identifiers = node('p', [item.brand, item.category, 'Catalogue SKU: ' + item.id].filter(Boolean).join(' · '), 'sf-note');
@@ -414,12 +435,12 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
     page.href = productUrl;
     const advice = node('a', 'Call a pharmacist about dosage or interactions', 'sf-detail-link');
     advice.href = 'tel:+233502113175';
-    if (item.image) detail.append(page);
+    if (item.hasPage !== false) detail.append(page);
     detail.append(advice);
     openDialog(detailsDialog);
   }
 
-  detailsDialog.addEventListener('close', () => { refreshDetailControls = undefined; });
+  detailsDialog.addEventListener('close', () => { refreshDetailControls = undefined; detailId = undefined; });
 
   function syncQuantityControls() {
     for (const card of grid.children) card.dispatchEvent(new Event('basketchange'));
@@ -479,6 +500,7 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
     const entry = entries.get(item.id);
     const available = entry.stock[branch.value];
     const el = node('article', '', 'sf-product');
+    el.dataset.product = item.id;
     const media = node('button', '', 'sf-product-photo');
     media.type = 'button';
     media.setAttribute('aria-label', 'View label and product details for ' + item.name);
@@ -508,7 +530,7 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
     const body = node('div', '', 'sf-product-main');
     const title = node('h3');
     const page = node('a', item.name);
-    page.href = new URL(item.image ? 'products/' + encodeURIComponent(item.id) + '.html' : '?product=' + encodeURIComponent(item.id), item.image ? siteRoot : location.href);
+    page.href = productLink(item);
     title.append(page);
     body.append(node('p', item.brand || item.category, 'sf-product-group'), title);
     if (item.pack) body.append(node('p', item.pack, 'sf-pack'));
@@ -624,12 +646,56 @@ function init({ items, entries, delivery, availabilityUnavailable }, retail) {
   updateDeliveryOptions();
   renderBasket();
   renderProducts({ entrance: true });
+
+  watchLiveCatalogue(next => {
+    if (next === retail) return;
+    const previousQuote = orderQuote();
+    const focusedCard = document.activeElement?.closest('[data-product]');
+    const focusLabel = document.activeElement?.getAttribute('aria-label');
+    retail = next;
+    ({ items, entries, delivery, availabilityUnavailable } = mergeLiveCatalogue(baseCatalogue, retail));
+    branchMap.clear();
+    for (const item of retail.branches) branchMap.set(item.id, item);
+    byProduct = new Map(items.map(item => [item.id, item]));
+    const previousProductName = productId && baseCatalogue.items.find(item => item.id === productId)?.name;
+    if (productId && (!search.value || search.value === previousProductName) && byProduct.has(productId))
+      search.value = byProduct.get(productId).name;
+    syncCategories();
+    syncPaymentChoices();
+    updateDeliveryOptions();
+    renderBasket();
+    renderProducts();
+    if (focusedCard) {
+      const newCard = [...grid.children].find(card => card.dataset.product === focusedCard.dataset.product);
+      const replacement = [...(newCard?.querySelectorAll('button, a') ?? [])].find(control => focusLabel && control.getAttribute('aria-label') === focusLabel);
+      (replacement ?? newCard?.querySelector('h3 a') ?? byId('browse-title')).focus({ preventScroll: true });
+    }
+    if (detailsDialog.open && detailId) {
+      const item = byProduct.get(detailId);
+      if (item) showProduct(item);
+      else detailsDialog.close();
+    }
+    if (basketDialog.open && previousQuote !== orderQuote()) {
+      const message = 'Your basket reflects the latest prices and availability.';
+      byId('bag-status').textContent = message;
+      if (!busy) byId('order-feedback').textContent = message;
+    }
+  });
+  basketDialog.addEventListener('toggle', event => {
+    if (event.newState === 'open') void refreshLiveCatalogue().catch(() => {});
+  });
 }
 
 Promise.all([
-  loadCatalogue({ allowUnavailableStock: true }),
-  retailRequest('catalogue', undefined, 4500).catch(() => null),
-]).then(([catalogue, retail]) => init(catalogue, retail)).catch(() => {
+  loadCatalogue({ allowUnavailableStock: true }).catch(() => null),
+  refreshLiveCatalogue().catch(() => null),
+]).then(([catalogue, retail]) => {
+  if (!catalogue && !retail) throw new Error('Store unavailable');
+  const empty = { items: [], entries: new Map(),
+    delivery: Object.fromEntries(Object.keys(branches).map(branch => [branch, { enabled: false, areas: [] }])),
+    availabilityUnavailable: true };
+  init(catalogue ?? empty, retail);
+}).catch(() => {
   const link = node('a', 'Open the product directory');
   link.href = new URL('products/index.html', siteRoot);
   byId('result').replaceChildren(document.createTextNode('The shop could not load. '), link);
