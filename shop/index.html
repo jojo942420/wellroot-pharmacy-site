@@ -10,8 +10,8 @@
   <link rel="icon" href="../assets/brand/dek450-mortar-and-pestle.png" type="image/png">
   <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../pharmacy.css?v=motion">
-  <link rel="stylesheet" href="storefront.css?v=category-photos-1">
-  <script type="module" src="shop.js?v=category-photos-2"></script>
+  <link rel="stylesheet" href="storefront.css?v=checkout-2">
+  <script type="module" src="shop.js?v=checkout-2"></script>
 </head>
 <body class="sf-retail">
   <a class="skip-link" href="#store-grid">Skip to products</a>
@@ -101,6 +101,7 @@
           <p class="sf-bag-status" id="bag-status" role="status">Your cart is empty.</p>
           <ul class="sf-bag-list" id="bag"></ul>
           <p class="sf-cart-subtotal" id="cart-subtotal" hidden><strong>Subtotal</strong><strong id="cart-subtotal-amount"></strong></p>
+          <p class="sf-note" id="cart-estimate" hidden></p>
           <button class="sf-action sf-checkout" id="start-checkout" type="button" disabled>Checkout <span aria-hidden="true">→</span></button>
         </div>
         <div id="checkout-step" hidden>
@@ -122,17 +123,26 @@
             </div>
           </div>
           <h4 class="sf-order-heading">Order summary</h4>
+          <ul id="checkout-items" class="sf-checkout-items"></ul>
           <dl class="sf-summary" id="order-summary" aria-label="Order cost" aria-live="polite" hidden>
             <div><dt>Items subtotal</dt><dd id="subtotal"></dd></div>
             <div id="delivery-fee-row" hidden><dt>Delivery fee</dt><dd id="delivery-fee"></dd></div>
-            <div class="sf-summary-total"><dt>Estimated total</dt><dd id="total"></dd></div>
+            <div class="sf-summary-total"><dt id="total-label">Estimated total</dt><dd id="total"></dd></div>
           </dl>
           <form id="retail-checkout" class="sf-order-fields" hidden>
-            <label>Full name <input name="customer" autocomplete="name" required maxlength="80"></label>
-            <label>Phone number <input name="contact" type="tel" autocomplete="tel" required maxlength="30"></label>
-            <label id="delivery-address" hidden>Delivery address <input name="address" autocomplete="street-address" maxlength="180"></label>
-            <label>Payment method <select id="payment-choice" name="paymentChoice"><option value="at-fulfillment">Pay at pickup or delivery</option></select></label>
-            <label id="payment-email" hidden>Email for payment <input name="email" type="email" autocomplete="email" maxlength="254"></label>
+            <fieldset class="sf-checkout-panel"><legend>Contact</legend>
+              <label>Full name <input name="customer" autocomplete="name" required maxlength="80"></label>
+              <label>Phone number <input name="contact" type="tel" autocomplete="tel" required maxlength="30"></label>
+            </fieldset>
+            <fieldset class="sf-checkout-panel" id="checkout-addresses" hidden><legend>Shipping and billing</legend>
+              <label id="delivery-address">Delivery address <input name="address" autocomplete="shipping street-address" maxlength="180"></label>
+              <label class="sf-billing-toggle"><input type="checkbox" id="same-billing" checked> Billing address is the same as delivery</label>
+              <label id="billing-address" hidden>Billing address <input name="billingAddress" autocomplete="billing street-address" maxlength="180" disabled></label>
+            </fieldset>
+            <fieldset class="sf-checkout-panel"><legend>Payment</legend>
+              <label>Payment method <select id="payment-choice" name="paymentChoice"><option value="at-fulfillment">Pay at pickup or delivery</option></select></label>
+              <label id="payment-email" hidden>Email for mobile money <input name="email" type="email" autocomplete="email" maxlength="254"></label>
+            </fieldset>
             <button class="sf-action sf-checkout" id="place-order" type="submit" disabled>Place order</button>
             <p class="sf-note" id="order-feedback" role="status"></p>
           </form>

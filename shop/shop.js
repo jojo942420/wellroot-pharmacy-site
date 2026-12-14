@@ -1,5 +1,5 @@
 import { branches, canRequest, loadCatalogue, matches, node } from './model.js?v=4';
-import { connectRetailTracking, retailRequest } from './retail.js?v=instant-1';
+import { connectRetailTracking, retailRequest } from './retail.js?v=checkout-2';
 import { mergeLiveCatalogue, productLink, refreshLiveCatalogue, watchLiveCatalogue } from './live-catalogue.js?v=instant-1';
 import { FREE_DELIVERY_THRESHOLD, quoteDelivery, whatsappOrder, zonesFor } from './checkout.js?v=1';
 
@@ -73,6 +73,7 @@ const showTracking = connectRetailTracking();
 function showCartStep(isCheckout, focus = true) {
   cartStep.hidden = isCheckout;
   checkoutStep.hidden = !isCheckout;
+  basketDialog.toggleAttribute('data-checkout', isCheckout);
   if (focus) (isCheckout ? byId('checkout-heading') : checkoutStart).focus();
 }
 
@@ -124,7 +125,38 @@ function init(baseCatalogue, retail) {
   };
   const liveCheckout = () => order.items?.some(({ id }) => entries.get(id)?.live);
   const choiceEmail = byId('payment-email');
-  const addressBlock = byId('delivery-address');
+  const addressBlock = byId('checkout-addresses');
+  const sameBilling = byId('same-billing');
+  const billingLabel = byId('billing-address');
+  function syncBilling(shipping) {
+    addressBlock.hidden = !shipping;
+    retailForm.elements.address.disabled = !shipping;
+    retailForm.elements.address.required = shipping;
+    billingLabel.hidden = !shipping || sameBilling.checked;
+    retailForm.elements.billingAddress.disabled = billingLabel.hidden;
+    retailForm.elements.billingAddress.required = !billingLabel.hidden;
+  }
+  sameBilling.addEventListener('change', () => syncBilling(deliveryChoice.checked));
+  const fieldError = (field, message) => {
+    const label = field.closest('label');
+    const id = 'checkout-error-' + field.name;
+    const existing = byId(id);
+    if (message && label) {
+      const notice = existing ?? node('small', '', 'sf-field-error');
+      notice.id = id;
+      notice.textContent = message;
+      if (!existing) label.append(notice);
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', id);
+    } else {
+      existing?.remove();
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    }
+  };
+  retailForm.addEventListener('invalid', event => fieldError(event.target, event.target.validationMessage), true);
+  retailForm.addEventListener('input', event => fieldError(event.target, ''));
+
 
   function syncPaymentChoices() {
     const selected = paymentChoice.value;
@@ -135,11 +167,14 @@ function init(baseCatalogue, retail) {
     if ([...paymentChoice.options].some(option => option.value === selected)) paymentChoice.value = selected;
     choiceEmail.hidden = paymentChoice.value !== 'mobile-money';
     retailForm.elements.email.required = !choiceEmail.hidden;
+    retailForm.elements.email.disabled = choiceEmail.hidden;
   }
   syncPaymentChoices();
   paymentChoice.addEventListener('change', () => {
     choiceEmail.hidden = paymentChoice.value !== 'mobile-money';
     retailForm.elements.email.required = !choiceEmail.hidden;
+    retailForm.elements.email.disabled = choiceEmail.hidden;
+    renderOrder();
   });
   let order = { lines: [], subtotal: 0 };
   let previousQuantity = null;
@@ -150,6 +185,7 @@ function init(baseCatalogue, retail) {
     const entry = entries.get(item.id);
     return entry?.live ? entry.prices[branch.value] : entry?.pricePesewas ?? null;
   };
+  const pendingKey = 'dek450_checkout_attempt_v1';
   let pending;
   let busy = false;
   retailForm.addEventListener('submit', async event => {
@@ -159,16 +195,37 @@ function init(baseCatalogue, retail) {
     const fields = Object.fromEntries(new FormData(retailForm));
     const shipping = deliveryChoice.checked;
     const total = order.subtotal + (shipping ? quoteDelivery(zones, area.value, order.subtotal).fee : 0);
-    const payload = { ...fields, branch: branch.value, delivery: shipping, zone: area.value, lines: order.items, total };
-    const signature = JSON.stringify(payload);
-    if (pending?.signature !== signature) pending = {
-      signature, id: crypto.randomUUID(),
-      token: Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join(''),
-    };
+    if (!/^\+?[0-9][0-9 ()-]{7,23}$/.test(fields.contact?.trim() ?? '')) {
+      fieldError(retailForm.elements.contact, 'Enter a valid phone number.');
+      retailForm.elements.contact.focus();
+      return;
+    }
+    const billingAddress = shipping ? (sameBilling.checked ? fields.address : fields.billingAddress)?.trim() : undefined;
+    if (!fields.customer?.trim() || (shipping && !fields.address?.trim()) || (shipping && !billingAddress)) {
+      const field = !fields.customer?.trim() ? retailForm.elements.customer
+        : !fields.address?.trim() ? retailForm.elements.address : retailForm.elements.billingAddress;
+      fieldError(field, 'Complete this field.');
+      field.focus();
+      return;
+    }
+    const payload = { ...fields, branch: branch.value, delivery: shipping, zone: area.value, lines: order.items, total, billingAddress };
     const notice = byId('order-feedback');
     busy = placeOrder.disabled = true;
+    placeOrder.textContent = 'Placing order…';
     notice.textContent = 'Checking current prices and stock…';
     try {
+      const signature = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',
+        new TextEncoder().encode(JSON.stringify(payload)))), byte => byte.toString(16).padStart(2, '0')).join('');
+      if (!pending) {
+        try { pending = JSON.parse(sessionStorage.getItem(pendingKey)); } catch {}
+      }
+      if (pending?.signature !== signature || !/^[a-f0-9-]{36}$/.test(pending.id) ||
+          !/^[a-f0-9]{64}$/.test(pending.token) || !Number.isFinite(pending.at) ||
+          Date.now() - pending.at > 30 * 60 * 1000) pending = {
+        signature, at: Date.now(), id: crypto.randomUUID(),
+        token: Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join(''),
+      };
+      try { sessionStorage.setItem(pendingKey, JSON.stringify(pending)); } catch {}
       await refreshLiveCatalogue();
       if (previousQuote !== orderQuote()) {
         notice.textContent = 'Your basket or delivery fee changed. Review the updated total before placing the order.';
@@ -178,13 +235,14 @@ function init(baseCatalogue, retail) {
       const result = await retailRequest('order', { ...payload, id: pending.id, token: pending.token });
       const key = pending.id + '.' + pending.token;
       basket.clear();
-      pending = undefined;
       retailForm.reset();
       notice.textContent = '';
       renderBasket();
       syncQuantityControls();
       basketDialog.close();
       showTracking(key, result);
+      pending = undefined;
+      try { sessionStorage.removeItem(pendingKey); } catch {}
     } catch (failure) {
       if (failure.status === 409) await refreshLiveCatalogue().catch(() => {});
       notice.textContent = failure.status ? failure.message : 'The order could not be confirmed. Retry with the same order details.';
@@ -251,6 +309,7 @@ function init(baseCatalogue, retail) {
       animateFeedback(amount, [{ opacity: .68, translate: '0 3px' }, { opacity: 1, translate: '0 0' }], 220);
     }
     amount.textContent = amountText;
+    byId('total-label').textContent = deliveryFee === null ? 'Estimated total' : 'Total';
     checkoutUrl = (!shipping || quote.valid) && whatsappOrder({
       branch: branches[where], method: shipping ? 'delivery' : 'pickup',
       zone: area.value, deliveryFee, ...order,
@@ -261,8 +320,8 @@ function init(baseCatalogue, retail) {
     const mixed = online && order.items.some(({ id }) => !entries.get(id)?.live);
     placeOrder.disabled = busy || mixed || !checkoutUrl || deliveryFee === null || (pickupChoice.disabled && deliveryChoice.disabled);
     submit.disabled = !checkoutUrl || (pickupChoice.disabled && deliveryChoice.disabled);
-    addressBlock.hidden = !shipping;
-    retailForm.elements.address.required = shipping && online;
+    syncBilling(shipping && online);
+    if (!busy) placeOrder.textContent = paymentChoice.value === 'at-fulfillment' ? 'Place order' : 'Place order for confirmation';
     if (online) byId('order-note').textContent = mixed
       ? 'Place online orders and WhatsApp requests as separate baskets.'
       : 'The branch confirms stock before you pay. Save your tracking link after placing the order.';
@@ -322,6 +381,7 @@ function init(baseCatalogue, retail) {
     bag.replaceChildren();
     const lines = [];
     const orderItems = [];
+    const itemised = [];
     let focusButton;
     let changedCount;
     for (const [id, count] of basket) {
@@ -340,6 +400,9 @@ function init(baseCatalogue, retail) {
       orderItems.push({ id, quantity: accepted, unitPrice: price });
       quantity += accepted;
       lines.push(accepted + ' × ' + item.name + ' at ' + format(price));
+      const summaryLine = node('li');
+      summaryLine.append(node('span', accepted + ' × ' + item.name), node('strong', format(accepted * price)));
+      itemised.push(summaryLine);
       const li = node('li', '', 'sf-bag-item');
       const info = node('div', '', 'sf-bag-info');
       info.append(node('strong', item.name), node('span', format(price) + ' each', 'sf-note'));
@@ -367,7 +430,16 @@ function init(baseCatalogue, retail) {
         }
       }
       const amounts = node('div', '', 'sf-bag-amounts');
-      amounts.append(quantityControls, node('strong', format(accepted * price), 'sf-line-total'));
+      const remove = node('button', 'Remove', 'sf-remove-item');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', 'Remove ' + item.name + ' from cart');
+      remove.addEventListener('click', () => {
+        basket.delete(id);
+        renderBasket(id);
+        syncQuantityControls();
+        byId('basket-feedback').textContent = item.name + ' removed from your cart.';
+      });
+      amounts.append(quantityControls, node('strong', format(accepted * price), 'sf-line-total'), remove);
       if (item.image) {
         const thumbnail = node('img', '', 'sf-bag-thumb');
         thumbnail.src = new URL(item.image, siteRoot);
@@ -390,6 +462,10 @@ function init(baseCatalogue, retail) {
     checkoutStart.disabled = !quantity;
     byId('cart-subtotal').hidden = !quantity;
     byId('cart-subtotal-amount').textContent = format(total);
+    byId('checkout-items').replaceChildren(...itemised);
+    const estimate = byId('cart-estimate');
+    estimate.hidden = !quantity;
+    estimate.textContent = 'Pickup total ' + format(total) + ' · Delivery calculated at checkout.';
     if (!quantity && !checkoutStep.hidden) showCartStep(false, false);
     if (previousQuantity !== null && previousQuantity !== quantity) {
       for (const count of counts) animateFeedback(count, [{ scale: 1 }, { scale: 1.18, offset: .4 }, { scale: 1 }]);
@@ -459,6 +535,28 @@ function init(baseCatalogue, retail) {
     refreshDetailControls?.();
   }
 
+  function flyToCart(item, source) {
+    if (!item.image || reducedMotion?.matches || basketDialog.open || detailsDialog.open || typeof source.animate !== 'function') return;
+    const target = [...document.querySelectorAll('[data-open-basket]')].find(control => {
+      const rect = control.getBoundingClientRect();
+      return rect.width && rect.bottom > 0 && rect.top < innerHeight;
+    });
+    if (!target) return;
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const thumb = node('img', '', 'sf-cart-flight');
+    thumb.src = new URL(item.image, siteRoot);
+    thumb.alt = '';
+    thumb.style.left = from.left + 'px';
+    thumb.style.top = from.top + 'px';
+    document.body.append(thumb);
+    const movement = thumb.animate([
+      { transform: 'translate(0, 0) scale(1)', opacity: .9 },
+      { transform: 'translate(' + (to.left - from.left) + 'px,' + (to.top - from.top) + 'px) scale(.4)', opacity: 0 },
+    ], { duration: 260, easing: 'ease-out' });
+    movement.finished.then(() => thumb.remove(), () => thumb.remove());
+  }
+
   function makeQuantityControls(item, controls) {
     const entry = entries.get(item.id);
     return function renderControls(focusStep) {
@@ -482,6 +580,7 @@ function init(baseCatalogue, retail) {
         if (!count && button.disabled) button.title = 'Unavailable for online ordering at this branch';
         button.addEventListener('click', () => {
           const next = count + step;
+          if (step > 0 && !count) flyToCart(item, button);
           if (next) basket.set(item.id, next);
           else basket.delete(item.id);
           renderBasket();

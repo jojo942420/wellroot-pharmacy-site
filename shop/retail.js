@@ -36,6 +36,7 @@ const phaseLabel = {
 };
 const branchName = { klagon: 'Klagon, Tema', tamale: 'Tamale' };
 const money = amount => '₵' + (amount / 100).toFixed(2);
+const paymentNames = { 'at-fulfillment': 'Pay at pickup or delivery', 'direct-transfer': 'Direct mobile money transfer', 'mobile-money': 'Mobile money' };
 
 export function connectRetailTracking() {
   const dialog = byId('track-order');
@@ -57,18 +58,43 @@ export function connectRetailTracking() {
     const copyUrl = new URL(location.pathname, location.origin);
     copyUrl.hash = 'order=' + activeKey;
     const items = node('ul');
-    for (const line of order.lines) items.append(node('li', line.quantity + ' × ' + line.name + ' · ' + money(line.price) + ' each'));
+    items.className = 'sf-checkout-items';
+    for (const line of order.lines) {
+      const item = node('li');
+      item.append(node('span', line.quantity + ' × ' + line.name + ' · ' + money(line.price) + ' each'),
+        node('strong', money(line.price * line.quantity)));
+      items.append(item);
+    }
+    const totals = node('dl');
+    totals.className = 'sf-summary';
+    for (const [name, amount] of [['Subtotal', order.total - order.fee], ['Delivery', order.fee], ['Total', order.total]]) {
+      const row = node('div');
+      if (name === 'Total') row.className = 'sf-summary-total';
+      row.append(node('dt', name), node('dd', money(amount)));
+      totals.append(row);
+    }
+    const contact = [order.customer, order.contact].filter(Boolean).join(' · ');
+    const delivery = [order.address, order.zone].filter(Boolean).join(' · ');
+    const method = order.payment || paymentNames[order.paymentChoice] || 'At fulfillment';
+    const paymentStatus = order.paid ? 'Payment verified' : order.phase === 'cancelled' ? 'Order cancelled'
+      : order.paymentPending ? 'Transfer awaiting verification'
+      : order.paymentChoice === 'at-fulfillment' ? 'Payment due at fulfillment' : 'Awaiting payment';
+
     const url = node('input');
     url.readOnly = true;
     url.value = copyUrl.href;
     const label = node('label', 'Private tracking link');
     label.append(url);
-    body.replaceChildren(node('h3', 'Order ' + order.shortCode), node('p', branchName[order.branch] + ' · ' + (order.delivery ? 'Rider delivery' : 'Pickup')),
-      node('p', phaseLabel[order.phase] ?? order.phase), items,
-      node('p', 'Delivery ' + money(order.fee) + ' · Total ' + money(order.total)),
-      node('p', order.paid ? 'Payment verified' : order.paymentPending ? 'Transfer awaiting verification' : 'Payment pending'));
+    const receiptTitle = node('h3', (order.phase === 'received' ? 'Order received · ' : 'Order ') + order.shortCode);
+    body.replaceChildren(receiptTitle, node('p', branchName[order.branch] + ' · ' + (order.delivery ? 'Rider delivery' : 'Branch pickup')),
+      node('p', phaseLabel[order.phase] ?? order.phase));
+    if (contact) body.append(node('p', 'Contact · ' + contact));
+    if (delivery) body.append(node('p', 'Delivery · ' + delivery));
+    if (order.billingAddress || delivery) body.append(node('p', 'Billing · ' + (order.billingAddress || 'Same as delivery')));
+    body.append(node('h4', 'Purchased items'), items, totals, node('p', method + ' · ' + paymentStatus));
     if (order.refunded) body.append(node('p', 'Refund recorded · ' + money(order.refunded)));
-    if (order.phase === 'received') body.append(node('p', 'Check back after the branch confirms stock and timing.'));
+    if (order.phase === 'received') body.append(node('p', 'Save your tracking link. The branch will confirm stock and timing before fulfillment.'));
+    if (order.phase === 'ready' && !order.delivery) body.append(node('p', 'Bring your order number when you collect your items.'));
     if (order.canPay) {
       body.append(action('Pay with mobile money', () => refresh('pay')), action('Check payment status', () => refresh('verify')));
     }
@@ -101,7 +127,9 @@ export function connectRetailTracking() {
     busy = true;
     const key = activeKey;
     const [id, token] = key.split('.');
-    if (!quiet) message.textContent = 'Checking order…';
+    const controls = quiet ? [] : [...body.querySelectorAll('button:not(:disabled)')];
+    for (const control of controls) control.disabled = true;
+    if (!quiet) message.textContent = actionName === 'pay' ? 'Opening secure payment…' : 'Checking order…';
     try {
       const order = await retailRequest('track', { id, token, action: actionName, reference });
       if (key !== activeKey) return;
@@ -118,6 +146,7 @@ export function connectRetailTracking() {
       if (key === activeKey) message.textContent = failure.status ? failure.message : 'The order service is temporarily unavailable.';
     } finally {
       busy = false;
+      for (const control of controls) control.disabled = false;
       if (key !== activeKey && activeKey) void refresh('status');
     }
   }
