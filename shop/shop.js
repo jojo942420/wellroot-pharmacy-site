@@ -310,7 +310,6 @@ function init(baseCatalogue, retail) {
       if (Object.hasOwn(branches, saved)) branch.value = saved;
     } catch {}
   }
-  orderReady.checked = query.get('ready') === '1';
   let visibleCount = pageSize;
   if (byProduct.has(productId)) search.value = byProduct.get(productId).name;
   syncCategories(query.get('category'));
