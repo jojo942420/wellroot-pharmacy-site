@@ -2,6 +2,7 @@
 <html lang="en-GH">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop, Pickup &amp; Delivery | Dek450 Pharmacy</title>
   <meta name="description" content="Check product availability at Dek450 Pharmacy in Klagon or Tamale. Request branch pickup or delivery for eligible shop items.">
@@ -9,8 +10,8 @@
   <link rel="icon" href="../assets/brand/dek450-mortar-and-pestle.png" type="image/png">
   <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../pharmacy.css?v=motion">
-  <link rel="stylesheet" href="storefront.css?v=retail-3d-1">
-  <script type="module" src="shop.js?v=retail-3d-1"></script>
+  <link rel="stylesheet" href="storefront.css?v=branch-checkout-1">
+  <script type="module" src="shop.js?v=branch-checkout-1"></script>
 </head>
 <body class="sf-retail">
   <a class="skip-link" href="#store-grid">Skip to products</a>
@@ -128,7 +129,16 @@
             <div id="delivery-fee-row" hidden><dt>Delivery fee</dt><dd id="delivery-fee"></dd></div>
             <div class="sf-summary-total"><dt>Estimated total</dt><dd id="total"></dd></div>
           </dl>
-          <button class="sf-action sf-checkout" id="submit-request" type="button" disabled><span class="sf-icon sf-icon-receipt-text" aria-hidden="true"></span> Continue to WhatsApp</button>
+          <form id="retail-checkout" class="sf-order-fields" hidden>
+            <label>Full name <input name="customer" autocomplete="name" required maxlength="80"></label>
+            <label>Phone number <input name="contact" type="tel" autocomplete="tel" required maxlength="30"></label>
+            <label id="delivery-address" hidden>Delivery address <input name="address" autocomplete="street-address" maxlength="180"></label>
+            <label>Payment method <select id="payment-choice" name="paymentChoice"><option value="at-fulfillment">Pay at pickup or delivery</option></select></label>
+            <label id="payment-email" hidden>Email for payment <input name="email" type="email" autocomplete="email" maxlength="254"></label>
+            <button class="sf-action sf-checkout" id="place-order" type="submit" disabled>Place order</button>
+            <p class="sf-note" id="order-feedback" role="status"></p>
+          </form>
+          <button class="sf-action sf-checkout" id="submit-request"  type="button" disabled><span class="sf-icon sf-icon-receipt-text" aria-hidden="true"></span> Continue to WhatsApp</button>
           <p class="sf-note" id="order-note">The branch confirms your order and how to pay.</p>
           <a class="sf-help-link" href="tel:+233502113175">Call the pharmacy · 050 211 3175</a>
         </div>
@@ -138,7 +148,11 @@
       <div class="sf-drawer-head"><h2 id="detail-title">Product label</h2><form method="dialog"><button class="sf-close" aria-label="Close product details" type="submit" autofocus>×</button></form></div>
       <div class="sf-drawer-content" id="detail-content"></div>
     </dialog>
+    <dialog class="sf-drawer" id="track-order" aria-labelledby="track-title">
+      <div class="sf-drawer-head"><h2 id="track-title">Track order</h2><form method="dialog"><button class="sf-close" type="submit" aria-label="Close order tracking">×</button></form></div>
+      <div class="sf-drawer-content"><p id="track-status" role="status"></p><div id="track-details"></div></div>
+    </dialog>
   </main>
-  <footer class="sf-route-footer"><a href="../">Dek450 Pharmacy</a><a href="../pharmacy-locations.html">Branch locations</a></footer>
+  <footer class="sf-route-footer"><a href="../">Dek450 Pharmacy</a><a href="../pharmacy-locations.html">Branch locations</a><button type="button" class="sf-back-button" id="open-tracking">Track order</button></footer>
 </body>
 </html>
