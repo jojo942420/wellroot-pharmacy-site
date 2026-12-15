@@ -46,6 +46,39 @@ export function connectRetailTracking() {
   let busy = false;
   let updateTimer;
   let lastOrder;
+  const updates = node('section');
+  updates.hidden = true;
+  const toggle = node('button', 'Enable live updates');
+  toggle.type = 'button';
+  toggle.className = 'sf-back-button';
+  toggle.setAttribute('aria-pressed', 'false');
+  const help = node('p', 'Updates appear here while tracking is open.');
+  help.className = 'sf-note';
+  const alert = node('p');
+  alert.setAttribute('role', 'status');
+  alert.className = 'sf-live-update';
+  updates.append(toggle, help, alert);
+  message.after(updates);
+  function notify(order) {
+    if (toggle.getAttribute('aria-pressed') !== 'true' || !dialog.open) return;
+    if (order?.phase === 'ready' && !order.delivery)
+      alert.textContent = 'Order ' + order.shortCode + ' is ready for pickup at ' + branchName[order.branch] + '.';
+    else if (order?.phase === 'dispatched')
+      alert.textContent = 'Order ' + order.shortCode + ' is out for delivery.';
+    else alert.textContent = '';
+  }
+  function setUpdates(enabled) {
+    toggle.setAttribute('aria-pressed', String(enabled));
+    toggle.textContent = enabled ? 'Turn off live updates' : 'Enable live updates';
+    alert.textContent = enabled ? 'Live order updates are on.' : '';
+  }
+  toggle.addEventListener('click', () => {
+    const enabled = toggle.getAttribute('aria-pressed') !== 'true';
+    setUpdates(enabled);
+    if (enabled && lastOrder && ['ready', 'dispatched'].includes(lastOrder.phase)) notify(lastOrder);
+    if (enabled) void refresh('status', undefined, true);
+  });
+
   function action(label, handler) {
     const button = node('button', label);
     button.type = 'button';
@@ -139,6 +172,8 @@ export function connectRetailTracking() {
         location.assign(url.href);
       } else {
         if (JSON.stringify(order) !== JSON.stringify(lastOrder) || actionName === 'transfer') render(order);
+        updates.hidden = false;
+        if (order.phase !== lastOrder?.phase) notify(order);
         lastOrder = order;
         if (!quiet) message.textContent = actionName === 'transfer' ? 'Reference sent. The branch will verify the transfer.' : '';
       }
@@ -155,11 +190,15 @@ export function connectRetailTracking() {
     if (!dialog.open) dialog.showModal();
     if (typeof key !== 'string' || !orderFormat.test(key)) {
       activeKey = '';
+      updates.hidden = true;
+      setUpdates(false);
       body.replaceChildren(node('p', 'Open your private tracking link to view an order.'));
       message.textContent = '';
       return;
     }
+    if (activeKey !== key) setUpdates(false);
     activeKey = key;
+    updates.hidden = !order;
     clearInterval(updateTimer);
     updateTimer = setInterval(() => {
       if (dialog.open && document.visibilityState === 'visible' && !body.querySelector('form:focus-within')) void refresh('status', undefined, true);
@@ -172,7 +211,7 @@ export function connectRetailTracking() {
     else void refresh('status');
   }
 
-  dialog.addEventListener('close', () => { clearInterval(updateTimer); });
+  dialog.addEventListener('close', () => { clearInterval(updateTimer); setUpdates(false); });
   window.addEventListener('pagehide', () => { clearInterval(updateTimer); });
   byId('open-tracking').addEventListener('click', () => {
     const recent = Object.values(savedOrders()).sort((a, b) => b.at - a.at);

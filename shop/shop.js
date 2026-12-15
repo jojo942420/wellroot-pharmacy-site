@@ -1,5 +1,6 @@
+import { showBranchHours } from './branch-hours.js?v=1';
 import { branches, canRequest, loadCatalogue, matches, node } from './model.js?v=4';
-import { connectRetailTracking, retailRequest } from './retail.js?v=checkout-2';
+import { connectRetailTracking, retailRequest } from './retail.js?v=branches-1';
 import { mergeLiveCatalogue, productLink, refreshLiveCatalogue, watchLiveCatalogue } from './live-catalogue.js?v=instant-1';
 import { FREE_DELIVERY_THRESHOLD, quoteDelivery, whatsappOrder, zonesFor } from './checkout.js?v=1';
 
@@ -275,10 +276,8 @@ function init(baseCatalogue, retail) {
 
   function stockStatus(entry, where) {
     const quantity = entry.stock[where];
-    if (quantity == null) return ['Check stock', 'unknown'];
-    if (quantity === 0) return ['Out of stock', 'out'];
-    if (quantity <= 5) return ['Low stock · ' + quantity + ' left', 'low'];
-    return ['In stock', 'in'];
+    if (quantity == null) return ['', 'unknown'];
+    return quantity > 0 ? ['Available', 'in'] : ['Unavailable', 'out'];
   }
 
   function renderOrder() {
@@ -346,9 +345,10 @@ function init(baseCatalogue, retail) {
       ? 'Stock and prices are temporarily unavailable. Call the branch to confirm.'
       : [info, managed?.hours, settings.serviceNote].filter(Boolean).join(' ');
     summary.hidden = false;
-    const publicHours = byId('live-branch-hours');
-    if (publicHours && branchMap.size)
-      publicHours.textContent = [...branchMap.values()].map(item => (item.id === 'klagon' ? 'Klagon' : 'Tamale') + ' · ' + item.hours).join(' | ');
+    showBranchHours(branchMap.values());
+    const branchGuide = byId('branch-guide');
+    branchGuide.href = new URL('pharmacy-locations.html#' + branch.value, siteRoot);
+    branchGuide.textContent = (branch.value === 'klagon' ? 'Klagon' : 'Tamale') + ' hours, directions and support';
     deliveryChoice.disabled = !zones.length || (availabilityUnavailable && !managed);
     byId('delivery-choice-label').textContent = zones.length ? 'Rider delivery' : 'Rider delivery unavailable';
   }
@@ -495,7 +495,7 @@ function init(baseCatalogue, retail) {
     const [status] = stockStatus(entries.get(item.id), branch.value);
     purchase.append(identifiers);
     if (price != null) purchase.append(priceDisplay(price));
-    purchase.append(node('p', status + ' · ' + branches[branch.value], 'sf-note'));
+    purchase.append(node('p', [status, branches[branch.value]].filter(Boolean).join(' · '), 'sf-note'));
     refreshDetailControls = undefined;
     if (price != null) {
       const controls = node('div', '', 'sf-card-quantity');
@@ -639,8 +639,11 @@ function init(baseCatalogue, retail) {
     const badge = node('span', status, 'sf-stock-badge');
     badge.dataset.stock = tone;
     badge.id = 'stock-' + item.id;
-    open.setAttribute('aria-describedby', badge.id);
-    gallery.append(media, badge);
+    gallery.append(media);
+    if (status) {
+      open.setAttribute('aria-describedby', badge.id);
+      gallery.append(badge);
+    }
 
     const body = node('div', '', 'sf-product-main');
     body.append(node('p', item.brand || item.category, 'sf-product-group'), node('h3', item.name));

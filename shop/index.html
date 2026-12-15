@@ -10,8 +10,8 @@
   <link rel="icon" href="../assets/brand/dek450-mortar-and-pestle.png" type="image/png">
   <link rel="preload" href="../assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../pharmacy.css?v=motion">
-  <link rel="stylesheet" href="storefront.css?v=checkout-2">
-  <script type="module" src="shop.js?v=checkout-2"></script>
+  <link rel="stylesheet" href="storefront.css?v=branches-1">
+  <script type="module" src="shop.js?v=branches-1"></script>
 </head>
 <body class="sf-retail">
   <a class="skip-link" href="#store-grid">Skip to products</a>
@@ -65,10 +65,11 @@
               <label>Category<select id="category"><option value="">All categories</option></select></label>
               <label>Branch<select id="branch"><option value="klagon">Klagon, Tema</option><option value="tamale">Tamale</option></select></label>
               <label>Health goal<select id="health-goal"><option value="">All goals</option></select></label>
-              <label>Sort by<select id="sort"><option value="">Catalogue order</option><option value="name">Name A–Z</option><option value="stock">In stock first</option><option value="price">Price, low to high</option><option value="price-desc">Price, high to low</option></select></label>
+              <label>Sort by<select id="sort"><option value="">Catalogue order</option><option value="name">Name A–Z</option><option value="stock">Available first</option><option value="price">Price, low to high</option><option value="price-desc">Price, high to low</option></select></label>
               <button class="sf-reset" id="store-reset" type="button" hidden>Clear filters</button>
             </div>
             <p class="sf-branch-info" id="branch-delivery-info" hidden></p>
+            <a class="sf-branch-guide" id="branch-guide" href="../pharmacy-locations.html#klagon">Klagon hours, directions and support</a>
             <p id="basket-feedback" class="visually-hidden" role="status"></p>
             <div class="sf-grid" id="store-products"></div>
             <p class="sf-empty" id="store-empty" hidden>No products match those filters.</p>

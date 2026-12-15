@@ -446,3 +446,8 @@ body:has(.sf-drawer[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .sf-cart-flight { display: none; }
 }
+
+.sf-branch-guide { display: inline-block; margin: 0 0 .7rem; color: var(--green); font-size: .88rem; font-weight: 700; }
+.branch-hours { margin: .55rem 0; }
+.sf-live-update { border-left: 3px solid var(--green); padding: .55rem .7rem; background: #edf5eb; color: var(--dark); }
+.sf-live-update:empty { display: none; }

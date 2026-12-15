@@ -38,6 +38,7 @@
     article { background: #fff; padding: 1.25rem; border: 1px solid #d6e0d7; border-radius: 1rem; }
     article a { font-weight: 650; }
     address { font-style: normal; }
+    .branch-contact { margin-top: .75rem; }
     footer { border-top: 1px solid #d6e0d7; padding-block: 1rem; }
     @media (min-width: 700px) {
       .hero { grid-template-columns: 1fr 1fr; }
@@ -63,19 +64,28 @@
       <h2>Choose a branch</h2>
       <div class="cards">
         <article>
-          <h3>Klagon, Tema</h3>
+          <h3 id="klagon">Klagon, Tema</h3>
+          <p><strong>Hours:</strong> <span data-branch-hours="klagon">Call to confirm</span></p>
           <address>NDC Junction, Cowpea Street, off the Lashibi–Klagon Road</address>
           <a href="https://www.openstreetmap.org/?mlat=5.665557&amp;mlon=-0.056468#map=16/5.665557/-0.056468">View Klagon area on the map</a>
+        <div class="actions branch-contact"><a class="sf-help-link" href="https://wa.me/233533805134?text=Hello%20Dek450%20Pharmacy%2C%20I%20need%20help%20with%20the%20Klagon%2C%20Tema%20branch.">Ask about Klagon, Tema</a>
+              <a class="sf-help-link" href="https://wa.me/233533805134?text=Hello%20Dek450%20Pharmacy%2C%20I%20would%20like%20to%20share%20feedback%20about%20the%20Klagon%2C%20Tema%20branch.">Give feedback for Klagon, Tema</a>
+            </div>
         </article>
         <article>
-          <h3>Tamale</h3>
+          <h3 id="tamale">Tamale</h3>
+          <p><strong>Hours:</strong> <span data-branch-hours="tamale">Call to confirm</span></p>
           <address>Near the barracks in Tamale</address>
           <a href="https://www.openstreetmap.org/?mlat=9.46497&amp;mlon=-0.85466#map=16/9.46497/-0.85466">View Tamale area on the map</a>
+        <div class="actions branch-contact"><a class="sf-help-link" href="https://wa.me/233533805134?text=Hello%20Dek450%20Pharmacy%2C%20I%20need%20help%20with%20the%20Tamale%20branch.">Ask about Tamale</a>
+              <a class="sf-help-link" href="https://wa.me/233533805134?text=Hello%20Dek450%20Pharmacy%2C%20I%20would%20like%20to%20share%20feedback%20about%20the%20Tamale%20branch.">Give feedback for Tamale</a>
+            </div>
         </article>
       </div>
       <p style="margin-top:1rem">The map pins show the surrounding areas. Call <a href="tel:+233502113175">050 211 3175</a> to confirm directions, opening hours or what to bring for a prescription enquiry.</p>
     </section>
   </main>
   <footer><div class="wrap"><a href="./">Dek450 Pharmacy Limited homepage</a></div></footer>
+  <script type="module" src="shop/branch-hours.js?v=1"></script>
 </body>
 </html>
