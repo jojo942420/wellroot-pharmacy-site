@@ -148,7 +148,7 @@ if (host) {
         const name = branch.id === 'klagon' ? 'Klagon' : 'Tamale';
         const branchTitle = node('dt', name);
         const amount = stock?.price == null ? '' : '₵' + (stock.price / 100).toFixed(2);
-        const quantity = stock?.quantity == null ? '' : stock.quantity > 0 ? 'Available' : 'Unavailable';
+        const quantity = Number.isInteger(stock?.quantity) && stock.quantity >= 0 ? stock.quantity + ' in stock' : '';
         const summary = node('dd', [amount, quantity].filter(Boolean).join(' · '));
         if (item.online && branch.open && stock?.price != null && stock.quantity > 0 && (branch.pickup || branch.zones.length)) {
           const order = node('a', 'Shop ' + name);

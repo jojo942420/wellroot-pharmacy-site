@@ -276,8 +276,8 @@ function init(baseCatalogue, retail) {
 
   function stockStatus(entry, where) {
     const quantity = entry.stock[where];
-    if (quantity == null) return ['', 'unknown'];
-    return quantity > 0 ? ['Available', 'in'] : ['Unavailable', 'out'];
+    if (!Number.isInteger(quantity) || quantity < 0) return ['', 'unknown'];
+    return [quantity + ' in stock', quantity === 0 ? 'out' : quantity <= 5 ? 'low' : 'in'];
   }
 
   function renderOrder() {
