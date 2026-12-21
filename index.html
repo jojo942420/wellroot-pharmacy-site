@@ -77,13 +77,14 @@
   <link rel="stylesheet" href="pharmacy.css?v=motion">
   <link rel="stylesheet" href="shop/storefront.css?v=branches-1">
   <link rel="stylesheet" href="assistant/widget.css?v=instant-1">
+  <link rel="stylesheet" href="homepage-option-a.css?v=1">
   <script type="module" src="shop/shop.js?v=stock-counts-1"></script>
 </head>
-<body class="sf-retail">
+<body class="sf-retail sf-premium-home">
   <a class="skip-link" href="#top">Skip to main content</a>
   <header class="sf-retail-header">
     <div class="sf-retail-top">
-      <a class="sf-wordmark" href="./" aria-label="Dek450 Pharmacy home">dek450</a>
+      <a class="sf-wordmark" href="./" aria-label="Dek450 Pharmacy home"><img src="assets/brand/dek450-mortar-and-pestle.png" alt="" width="40" height="40"><span>Dek450<small>Pharmacy</small></span></a>
       <label class="sf-search" for="search"><span class="visually-hidden">Search the store</span><span class="sf-icon sf-icon-search" aria-hidden="true"></span><input id="search" type="search" placeholder="Search health essentials"></label>
       <a class="sf-header-branches" href="pharmacy-locations.html">Branches</a>
       <button type="button" class="sf-basket-link" data-open-basket aria-haspopup="dialog"><span class="sf-icon sf-icon-shopping-cart" aria-hidden="true"></span> Cart <span data-cart-count>0</span></button>
@@ -102,15 +103,20 @@
       <section class="sf-hero" aria-labelledby="store-title">
         <div class="sf-hero-copy">
           <p class="sf-kicker">Dek450 Pharmacy · Klagon &amp; Tamale</p>
-          <h1 id="store-title">Everyday care, delivered.</h1>
-          <p class="sf-intro">Shop health and personal-care essentials. Choose branch pickup or rider delivery for eligible items.</p>
+          <h1 id="store-title">Your health,<br>closer to home.</h1>
+          <p class="sf-intro">Explore everyday health essentials, personal care and wellness products. Choose Klagon or Tamale for pickup or eligible delivery.</p>
           <div class="sf-hero-actions">
-            <a href="#store-grid">Shop essentials <span aria-hidden="true">→</span></a>
+            <a href="#store-grid">Shop products</a>
             <a href="pharmacy-locations.html">Find a branch</a>
           </div>
         </div>
-        <div class="sf-hero-photo"><img src="assets/shop/retail-hero.webp" width="1200" height="800" alt="" fetchpriority="high"></div>
+        <div class="sf-hero-photo" role="img" aria-label="Illustrative photograph of a pharmacist in a pharmacy"><small class="sf-hero-caption">Illustrative image</small></div>
       </section>
+      <nav class="sf-home-service" aria-label="Pharmacy services and branch information">
+        <a href="pharmacy-locations.html"><span class="sf-icon sf-icon-store" aria-hidden="true"></span><span><strong>Our branches</strong><small>Klagon · Tamale</small></span></a>
+        <a href="pharmacy-locations.html"><span class="sf-icon sf-icon-phone" aria-hidden="true"></span><span><strong>Branch hours</strong><small>8 AM – 10 PM</small></span></a>
+        <a href="#store-grid"><span class="sf-icon sf-icon-truck" aria-hidden="true"></span><span><strong>Pickup or delivery</strong><small>Choose your branch</small></span></a>
+      </nav>
       <h2 class="sf-category-title" id="category-title">Shop by category</h2>
       <nav class="sf-categories" aria-labelledby="category-title">
         <a href="shop/?category=Skin%20%26%20body%20care#store-grid" data-store-category="Skin &amp; body care"><img src="assets/catalog-shelf/serum-alt.webp" width="160" height="110" alt="" loading="lazy" decoding="async"><span>Skin &amp; body</span></a>
