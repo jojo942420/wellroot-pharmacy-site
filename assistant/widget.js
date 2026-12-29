@@ -108,6 +108,8 @@ if (host) {
     const title = article.querySelector('h1');
     const description = article.querySelector('p');
     const back = product.querySelector('.back');
+    let figure = article.querySelector('figure');
+    let photo = figure?.querySelector('img');
     const notice = node('p', 'This product is no longer listed. ', 'dek-branch-prices');
     const browse = node('a', 'Browse the shop');
     browse.href = new URL('../shop/', import.meta.url);
@@ -142,6 +144,22 @@ if (host) {
       description.hidden = !item.description;
       const meta = document.querySelector('meta[name="description"]');
       if (meta) meta.content = item.description || item.name + ' at Dek450 Pharmacy.';
+      if (typeof item.image === 'string') {
+        const image = item.image && safeLink(item.image);
+        if (image) {
+          if (!figure) {
+            figure = node('figure');
+            article.append(figure);
+          }
+          if (!photo) {
+            photo = node('img');
+            figure.append(photo);
+          }
+          if (image !== photo.src) photo.src = image;
+          photo.alt = item.name;
+        }
+        if (figure) figure.hidden = !image;
+      }
       const list = node('dl');
       for (const branch of live.branches) {
         const stock = branch.stock[item.id];
