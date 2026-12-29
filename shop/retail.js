@@ -175,9 +175,15 @@ export function connectRetailTracking() {
         updates.hidden = false;
         if (order.phase !== lastOrder?.phase) notify(order);
         lastOrder = order;
-        if (!quiet) message.textContent = actionName === 'transfer' ? 'Reference sent. The branch will verify the transfer.' : '';
+        if (!quiet || order.paid) message.textContent = '';
+        if (actionName === 'transfer') message.textContent = 'Reference sent. The branch will verify the transfer.';
+        if (actionName === 'verify' && order.canPay && !order.paid)
+          message.textContent = 'Payment has not been confirmed. If your wallet was debited, check the payment status before paying again.';
       }
     } catch (failure) {
+      if (key === activeKey && actionName === 'verify' && !lastOrder) {
+        body.replaceChildren(action('Retry verification', () => refresh('verify')), action('View order', () => refresh('status')));
+      }
       if (key === activeKey) message.textContent = failure.status ? failure.message : 'The order service is temporarily unavailable.';
     } finally {
       busy = false;
@@ -186,7 +192,7 @@ export function connectRetailTracking() {
     }
   }
 
-  function show(key, order) {
+  function show(key, order, initialAction = 'status') {
     if (!dialog.open) dialog.showModal();
     if (typeof key !== 'string' || !orderFormat.test(key)) {
       activeKey = '';
@@ -208,7 +214,7 @@ export function connectRetailTracking() {
     body.replaceChildren();
     lastOrder = order;
     if (order) render(order);
-    else void refresh('status');
+    else void refresh(initialAction);
   }
 
   dialog.addEventListener('close', () => { clearInterval(updateTimer); setUpdates(false); });
@@ -225,12 +231,7 @@ export function connectRetailTracking() {
   } else if (callback) {
     const key = savedOrders()[callback]?.key;
     history.replaceState(null, '', location.pathname);
-    show(key);
-    if (key) {
-      const check = action('Verify mobile money payment', () => refresh('verify'));
-      message.after(check);
-      dialog.addEventListener('close', () => check.remove(), { once: true });
-    }
+    show(key, undefined, 'verify');
   }
   return show;
 }
