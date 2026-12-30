@@ -159,6 +159,13 @@ function init(baseCatalogue, retail) {
   retailForm.addEventListener('input', event => fieldError(event.target, ''));
 
 
+  function explainPayment(){
+    const note=byId('payment-help');
+    if(note) note.textContent = paymentChoice.value==='at-fulfillment'
+      ? 'Pay when you collect or receive your order. No online payment is required.'
+      : paymentChoice.value==='mobile-money' ? 'Use your email for mobile money checkout. Confirm the amount before approving payment.'
+      : 'Use the transfer instructions provided for your order. Never share a PIN or one-time code.';
+  }
   function syncPaymentChoices() {
     const selected = paymentChoice.value;
     const methods = retail?.methods;
@@ -166,12 +173,14 @@ function init(baseCatalogue, retail) {
     if (methods?.mobileMoney) paymentChoice.add(new Option('Mobile money service', 'mobile-money'));
     if (methods?.directTransfer) paymentChoice.add(new Option('Direct mobile money transfer', 'direct-transfer'));
     if ([...paymentChoice.options].some(option => option.value === selected)) paymentChoice.value = selected;
+    explainPayment();
     choiceEmail.hidden = paymentChoice.value !== 'mobile-money';
     retailForm.elements.email.required = !choiceEmail.hidden;
     retailForm.elements.email.disabled = choiceEmail.hidden;
   }
   syncPaymentChoices();
   paymentChoice.addEventListener('change', () => {
+    explainPayment();
     choiceEmail.hidden = paymentChoice.value !== 'mobile-money';
     retailForm.elements.email.required = !choiceEmail.hidden;
     retailForm.elements.email.disabled = choiceEmail.hidden;
@@ -345,6 +354,11 @@ function init(baseCatalogue, retail) {
       ? 'Stock and prices are temporarily unavailable. Call the branch to confirm.'
       : [info, managed?.hours, settings.serviceNote].filter(Boolean).join(' ');
     summary.hidden = false;
+    const rates = byId('delivery-preview');
+    if(rates){
+      rates.hidden = !zones.length || (managed && !managed.open) || (availabilityUnavailable && !managed) || false;
+      rates.querySelector('ul').replaceChildren(...zones.map(([zone,fee])=>node('li',zone+' · '+(fee==null?'Branch quote':format(fee)))));
+    }
     showBranchHours(branchMap.values());
     const branchGuide = byId('branch-guide');
     branchGuide.href = new URL('pharmacy-locations.html#' + branch.value, siteRoot);
@@ -355,8 +369,26 @@ function init(baseCatalogue, retail) {
 
   const basket = loadBasket();
   let byProduct = new Map(items.map(item => [item.id, item]));
+  const groupName = raw => {
+    const key = String(raw || '').trim().replace(/’/g,"'").toLowerCase();
+    return ({
+      'probio':'Probiotics', 'skin care':'Skin & body care',
+      'skin care, women wellness, beauty':'Skin & body care',
+      'general wellness,skin care hair':'Skin & body care',
+      'gh5-56':'Other products', "men's wellness":'Men’s wellness',
+      'men wellness':'Men’s wellness', "women's wellness":'Women’s wellness',
+      'wellness cardio':'Heart wellness', 'kids vitamins':'Children’s vitamins',
+      'kids drops':'Children’s drops'
+    })[key] || String(raw || 'Other products').trim();
+  };
+  const suggestions = document.createElement('datalist');
+  suggestions.id = 'store-suggestions';
+  search.setAttribute('list', suggestions.id);
+  search.after(suggestions);
   function syncCategories(preferred = category.value) {
-    category.replaceChildren(new Option('All categories', ''), ...[...new Set(items.map(item => item.category))].sort()
+    suggestions.replaceChildren(...[...new Set(items.map(i=>i.name).filter(Boolean))].map(name=>new Option(name,name)));
+    if(preferred) preferred=groupName(preferred);
+    category.replaceChildren(new Option('All categories', ''), ...[...new Set(items.map(item => groupName(item.category)))].sort()
       .map(group => new Option(group, group)));
     if ([...category.options].some(option => option.value === preferred)) category.value = preferred;
   }
@@ -646,7 +678,7 @@ function init(baseCatalogue, retail) {
     }
 
     const body = node('div', '', 'sf-product-main');
-    body.append(node('p', item.brand || item.category, 'sf-product-group'), node('h3', item.name));
+    body.append(node('p', /^facial serums?$/i.test(item.name) ? groupName(item.category) : item.brand || groupName(item.category), 'sf-product-group'), node('h3', /^facial serums?$/i.test(item.name) && item.brand ? item.brand+' '+item.name : item.name));
     if (item.pack) body.append(node('p', item.pack, 'sf-pack'));
     open.append(gallery, body);
     el.append(open);
@@ -665,9 +697,11 @@ function init(baseCatalogue, retail) {
 
   function renderProducts({ append = false, entrance = false } = {}) {
     const available = item => entries.get(item.id).stock[branch.value] > 0;
-    const found = items.filter(item => (!category.value || item.category === category.value)
-      && (!healthGoal.value || item.category === goals.get(healthGoal.value))
-      && matches(item, search.value));
+    const found = items.filter(item => (!category.value || groupName(item.category) === category.value)
+      && (!healthGoal.value || groupName(item.category) === goals.get(healthGoal.value)
+        || (healthGoal.value === 'General wellness' && groupName(item.category) === 'General wellness')
+        || (healthGoal.value === 'Women’s & men’s wellness' && ['Women’s wellness','Men’s wellness','Reproductive support'].includes(groupName(item.category))))
+      && matches({...item,category:groupName(item.category)}, search.value));
     if (sort.value === 'name') found.sort((a, b) => a.name.localeCompare(b.name, 'en-GH'));
     if (sort.value === 'stock') found.sort((a, b) => Number(available(b)) - Number(available(a)));
     if (sort.value.startsWith('price')) {
