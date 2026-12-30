@@ -251,6 +251,7 @@ function init(baseCatalogue, retail) {
       syncQuantityControls();
       basketDialog.close();
       showTracking(key, result);
+      void window.saveCustomerOrder?.(key,result.id || key.split(".")[0]);
       pending = undefined;
       try { sessionStorage.removeItem(pendingKey); } catch {}
     } catch (failure) {
