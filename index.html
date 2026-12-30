@@ -78,7 +78,7 @@
   <link rel="stylesheet" href="shop/storefront.css?v=branches-1">
   <link rel="stylesheet" href="assistant/widget.css?v=instant-1">
   <link rel="stylesheet" href="homepage-option-a.css?v=1">
-  <script type="module" src="shop/shop.js?v=stock-counts-1"></script>
+  <script type="module" src="shop/shop.js?v=shop-help-2"></script>
 </head>
 <body class="sf-retail sf-premium-home">
   <a class="skip-link" href="#top">Skip to main content</a>
@@ -142,6 +142,7 @@
               <button class="sf-reset" id="store-reset" type="button" hidden>Clear filters</button>
             </div>
             <p class="sf-branch-info" id="branch-delivery-info" hidden></p>
+            <details id="delivery-preview" hidden style="grid-column:1/-1;color:#184f45;line-height:1.6"><summary style="cursor:pointer;padding:10px 0;font-weight:650">Delivery fees by area</summary><ul></ul><p>For delivery timing, product variants or returns, <a href="tel:+233502113175">call the pharmacy</a> before ordering.</p></details>
             <a class="sf-branch-guide" id="branch-guide" href="pharmacy-locations.html#klagon">Klagon hours, directions and support</a>
             <p id="basket-feedback" class="visually-hidden" role="status"></p>
             <div class="sf-grid" id="store-products"></div>
@@ -299,7 +300,7 @@
             </fieldset>
             <fieldset class="sf-checkout-panel"><legend>Payment</legend>
               <label>Payment method <select id="payment-choice" name="paymentChoice"><option value="at-fulfillment">Pay at pickup or delivery</option></select></label>
-              <label id="payment-email" hidden>Email for mobile money <input name="email" type="email" autocomplete="email" maxlength="254"></label>
+              <p id="payment-help" class="sf-note" aria-live="polite"></p><label id="payment-email" hidden>Email for mobile money <input name="email" type="email" autocomplete="email" maxlength="254"></label>
             </fieldset>
             <button class="sf-action sf-checkout" id="place-order" type="submit" disabled>Place order</button>
             <p class="sf-note" id="order-feedback" role="status"></p>
