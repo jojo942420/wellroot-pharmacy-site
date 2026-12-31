@@ -115,6 +115,49 @@ function loadBasket() {
   return new Map();
 }
 
+const choices = new Map([
+  ['facial-serums', []],
+  ['collagen-gummies', ['Vitamin C','French vanilla']],
+  ['body-lotions', ['Niacinamide','Rice pulp']],
+  ['loris-parfum-reed-diffusers', ['Strawberry Garden','Peach','Oud','Lavender & Musk','Ocean Breeze','Cherry & Caramel']]
+]);
+function validChoice(id, value) {
+  const options = choices.get(id);
+  if (!options) return !value;
+  return typeof value==='string' && (options.length ? options.includes(value) :
+    /^[\p{L}\p{N}][\p{L}\p{N} .%&+()'-]{1,47}$/u.test(value) && /\p{L}/u.test(value));
+}
+function browsingTools(anchor, list, open, available) {
+  const box=document.createElement('section');
+  box.style.cssText='grid-column:1/-1;margin:16px 0;color:inherit;font:inherit';
+  anchor.after(box);
+  let recent=[];
+  function display(){
+    box.replaceChildren();
+    const index=new Map(list().map(p=>[p.id,p]));
+    const seen=recent.map(id=>index.get(id)).filter(Boolean);
+    if(!seen.length)return;
+    function row(title, entries){
+      if(!entries.length)return;
+      const line=document.createElement('div');
+      line.style.cssText='display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0';
+      const heading=document.createElement('strong');heading.textContent=title;line.append(heading);
+      for(const p of entries){
+        const b=document.createElement('button');b.type='button';b.textContent=p.name;
+        b.style.cssText='background:white;border:1px solid #abbcbb;color:#123f40;border-radius:7px;min-height:44px;padding:8px 12px;font:inherit;text-align:left';
+        b.onclick=()=>open(p);line.append(b);
+      }
+      box.append(line);
+    }
+    row('Recently viewed',seen);
+    const related=list().filter(p=>p.category===seen[0].category&&!recent.includes(p.id)&&available(p));
+    row('More in '+seen[0].category,related.slice(0,3));
+    const clear=document.createElement('button');clear.type='button';clear.textContent='Clear recently viewed';
+    clear.style.cssText='border:none;background:transparent;color:inherit;text-decoration:underline;font:inherit;min-height:44px';
+    clear.onclick=()=>{recent=[];display()};box.append(clear);
+  }
+  return { remember(p){recent=[p.id,...recent.filter(id=>id!==p.id)].slice(0,4);display()},display };
+}
 function init(baseCatalogue, retail) {
   let { items, entries, delivery, availabilityUnavailable } = mergeLiveCatalogue(baseCatalogue, retail);
   const branchMap = new Map((retail?.branches ?? []).map(item => [item.id, item]));
@@ -201,6 +244,9 @@ function init(baseCatalogue, retail) {
   retailForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !liveCheckout() || placeOrder.disabled) return;
+    if(order.items.some(line=>choices.has(line.id)&&(!retail?.supportsVariants||!validChoice(line.id,line.variant)))){
+      byId('order-feedback').textContent='Variant ordering needs a refreshed catalogue. Reload or call the pharmacy.';return;
+    }
     const previousQuote = orderQuote();
     const fields = Object.fromEntries(new FormData(retailForm));
     const shipping = deliveryChoice.checked;
@@ -369,6 +415,30 @@ function init(baseCatalogue, retail) {
   }
 
   const basket = loadBasket();
+  let selected = new Map();
+  try { selected=new Map(JSON.parse(localStorage.getItem(storageKey+'_variants')||'[]')); } catch {}
+  function choose(item, done){
+    const options=choices.get(item.id), modal=document.createElement('dialog');
+    modal.style.cssText='width:min(92vw,410px);border:0;padding:24px;border-radius:16px;color:#143e34;background:white';
+    const form=document.createElement('form'), label=node('label',options.length?'Choose a variety':'Enter the serum variety shown on the label');
+    const field=document.createElement(options.length?'select':'input');
+    if(options.length)field.append(new Option('Select one',''),...options.map(v=>new Option(v,v)));
+    else field.maxLength=48;
+    field.style.cssText='display:block;width:100%;font:inherit;min-height:48px;margin:12px 0;border:1px solid #66877d;background:white;color:inherit;padding:8px';
+    field.required=true;field.value=selected.get(item.id)||'';
+    field.oninput=()=>field.setCustomValidity('');
+    const cancel=node('button','Cancel'),save=node('button','Confirm variety','sf-action');
+    cancel.type='button';save.type='submit';cancel.style.cssText='padding:12px;background:white;color:inherit;border:0;margin-right:12px';
+    cancel.onclick=()=>modal.close();label.append(field);
+    const help=node('a','Ask the pharmacy about varieties');help.href='tel:+233502113175';
+    form.append(node('h2',item.name),label,node('p','The branch confirms your exact variety before fulfilment. One variety per product per order.'),help,node('hr'),cancel,save);
+    form.onsubmit=e=>{
+      e.preventDefault();const value=field.value.trim();
+      if(!validChoice(item.id,value)){field.setCustomValidity('Enter the variety name using letters and numbers.');field.reportValidity();return}
+      selected.set(item.id,value);modal.close();done();
+    };
+    modal.append(form);modal.onclose=()=>modal.remove();document.body.append(modal);modal.showModal();
+  }
   let byProduct = new Map(items.map(item => [item.id, item]));
   const groupName = raw => {
     const key = String(raw || '').trim().replace(/’/g,"'").toLowerCase();
@@ -414,6 +484,7 @@ function init(baseCatalogue, retail) {
     bag.replaceChildren();
     const lines = [];
     const orderItems = [];
+    let missingChoice=false;
     const itemised = [];
     let focusButton;
     let changedCount;
@@ -430,15 +501,22 @@ function init(baseCatalogue, retail) {
       basket.set(id, accepted);
       const price = publishedPrice(item);
       total += accepted * price;
-      orderItems.push({ id, quantity: accepted, unitPrice: price });
+      const required=choices.has(id),variant=required&&validChoice(id,selected.get(id))?selected.get(id):undefined;
+      if(required&&!variant)missingChoice=true;
+      const displayName=variant?item.name+' — '+variant:item.name;
+      orderItems.push({ id, quantity: accepted, unitPrice: price, variant });
       quantity += accepted;
-      lines.push(accepted + ' × ' + item.name + ' at ' + format(price));
+      lines.push(accepted + ' × ' + displayName + ' at ' + format(price));
       const summaryLine = node('li');
-      summaryLine.append(node('span', accepted + ' × ' + item.name), node('strong', format(accepted * price)));
+      summaryLine.append(node('span', accepted + ' × ' + displayName), node('strong', format(accepted * price)));
       itemised.push(summaryLine);
       const li = node('li', '', 'sf-bag-item');
       const info = node('div', '', 'sf-bag-info');
-      info.append(node('strong', item.name), node('span', format(price) + ' each', 'sf-note'));
+      info.append(node('strong', displayName), node('span', format(price) + ' each', 'sf-note'));
+      if(required){
+        const edit=node('button',variant?'Change variety':'Choose a variety');
+        edit.type='button';edit.onclick=()=>choose(item,()=>renderBasket());info.append(edit);
+      }
       const quantityControls = node('div', '', 'sf-stepper');
       quantityControls.setAttribute('role', 'group');
       quantityControls.setAttribute('aria-label', 'Quantity for ' + item.name);
@@ -484,7 +562,9 @@ function init(baseCatalogue, retail) {
     }
     if (!availabilityUnavailable || retail) {
       try {
-        localStorage.setItem(storageKey, JSON.stringify([...basket]));
+        for(const id of selected.keys()) if(!basket.has(id))selected.delete(id);
+      localStorage.setItem(storageKey+'_variants',JSON.stringify([...selected]));
+      localStorage.setItem(storageKey, JSON.stringify([...basket]));
         localStorage.setItem(storageKey + '_branch', where);
       } catch {}
     }
@@ -492,7 +572,8 @@ function init(baseCatalogue, retail) {
       : (lines.length ? 'Selected branch: ' + branches[where] : 'Your basket is empty.');
     const counts = document.querySelectorAll('[data-cart-count]');
     for (const count of counts) count.textContent = quantity;
-    checkoutStart.disabled = !quantity;
+    checkoutStart.disabled = !quantity || missingChoice;
+    if(missingChoice && !checkoutStep.hidden)showCartStep(false,false);
     byId('cart-subtotal').hidden = !quantity;
     byId('cart-subtotal-amount').textContent = format(total);
     byId('checkout-items').replaceChildren(...itemised);
@@ -510,7 +591,9 @@ function init(baseCatalogue, retail) {
     if (focusItem) (focusButton || byId('basket-title')).focus();
   }
 
+  const browsing=browsingTools(grid,()=>items,showProduct,p=>availableToOrder(p,entries.get(p.id),branch.value));
   function showProduct(item) {
+    if(!detailsDialog.open)browsing.remember(item);
     const productUrl = productLink(item);
     detailId = item.id;
     const detail = byId('detail-content');
@@ -612,6 +695,9 @@ function init(baseCatalogue, retail) {
         button.disabled = step > 0 && (!availableToOrder(item, entry, branch.value) || count >= limit);
         if (!count && button.disabled) button.title = 'Unavailable for online ordering at this branch';
         button.addEventListener('click', () => {
+          if(!count&&step>0&&choices.has(item.id)&&!selected.has(item.id)){
+            choose(item,()=>{if(button.isConnected&&!button.disabled)button.click();else selected.delete(item.id)});return;
+          }
           const next = count + step;
           if (step > 0 && !count) flyToCart(item, button);
           if (next) basket.set(item.id, next);
@@ -623,6 +709,10 @@ function init(baseCatalogue, retail) {
           if (!detailsDialog.contains(controls)) refreshDetailControls?.();
           renderControls(step);
           byId('basket-feedback').textContent = next + ' ' + item.name + ' in your basket.';
+          if(!count&&next&&basket.has(item.id)){
+            if(detailsDialog.open)detailsDialog.close();
+            showCartStep(false,false);openDialog(basketDialog);
+          }
         });
         stepper.append(button);
         if (step < 0) stepper.append(node('span', String(count), 'sf-stepper-count'));
@@ -697,6 +787,7 @@ function init(baseCatalogue, retail) {
   }
 
   function renderProducts({ append = false, entrance = false } = {}) {
+    browsing.display();
     const available = item => entries.get(item.id).stock[branch.value] > 0;
     const found = items.filter(item => (!category.value || groupName(item.category) === category.value)
       && (!healthGoal.value || groupName(item.category) === goals.get(healthGoal.value)
@@ -820,6 +911,7 @@ function init(baseCatalogue, retail) {
   });
 }
 
+byId('result').textContent='Loading products and branch stock…';
 Promise.all([
   loadCatalogue({ allowUnavailableStock: true }).catch(() => null),
   refreshLiveCatalogue().catch(() => null),
