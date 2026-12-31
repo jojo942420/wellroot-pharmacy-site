@@ -34,11 +34,11 @@ document.querySelectorAll('[data-open-basket]').forEach(button => {
 if (location.hash === '#basket') openDialog(basketDialog);
 
 const services = {
-  triage: ['Speak to a pharmacist', 'Call the branch for prescription enquiries, help finding a product or personal advice. Bring your prescription to the pharmacy if asked.',
+  triage: ['Speak to a pharmacist', 'Call for advice. Bring your prescription if asked.',
     [['Call 050 211 3175', 'tel:+233502113175'], ['Call 024 844 2602', 'tel:+233248442602']]],
-  interactions: ['Medicine and supplement review', 'Ask a pharmacist to review your medicines and supplements together. Have the product names, strengths and labels available when you call.',
+  interactions: ['Medicine and supplement review', 'Have medicine and supplement names, strengths and labels ready.',
     [['Call 050 211 3175', 'tel:+233502113175'], ['Call 024 844 2602', 'tel:+233248442602']]],
-  quote: ['Medical supplies quotes', 'Request bulk pricing, equipment availability or sourcing help from PK Green Supply Venture.',
+  quote: ['Medical supplies quotes', 'Ask PK Green about equipment or bulk prices.',
     [['Open the medical supplies quote form', 'https://pkgreene.com/request-a-quote.html']]],
 };
 document.querySelectorAll('[data-service]').forEach(button => button.addEventListener('click', () => {
@@ -205,9 +205,9 @@ function init(baseCatalogue, retail) {
   function explainPayment(){
     const note=byId('payment-help');
     if(note) note.textContent = paymentChoice.value==='at-fulfillment'
-      ? 'Pay when you collect or receive your order. No online payment is required.'
-      : paymentChoice.value==='mobile-money' ? 'Use your email for mobile money checkout. Confirm the amount before approving payment.'
-      : 'Use the transfer instructions provided for your order. Never share a PIN or one-time code.';
+      ? 'Pay at pickup or delivery.'
+      : paymentChoice.value==='mobile-money' ? 'Enter your email. Check the amount before approving.'
+      : 'Follow your transfer instructions. Never share a PIN or code.';
   }
   function syncPaymentChoices() {
     const selected = paymentChoice.value;
@@ -245,7 +245,7 @@ function init(baseCatalogue, retail) {
     event.preventDefault();
     if (busy || !liveCheckout() || placeOrder.disabled) return;
     if(order.items.some(line=>choices.has(line.id)&&(!retail?.supportsVariants||!validChoice(line.id,line.variant)))){
-      byId('order-feedback').textContent='Variant ordering needs a refreshed catalogue. Reload or call the pharmacy.';return;
+      byId('order-feedback').textContent='Reload to choose a variety or call the pharmacy.';return;
     }
     const previousQuote = orderQuote();
     const fields = Object.fromEntries(new FormData(retailForm));
@@ -284,7 +284,7 @@ function init(baseCatalogue, retail) {
       try { sessionStorage.setItem(pendingKey, JSON.stringify(pending)); } catch {}
       await refreshLiveCatalogue();
       if (previousQuote !== orderQuote()) {
-        notice.textContent = 'Your basket or delivery fee changed. Review the updated total before placing the order.';
+        notice.textContent = 'Your total changed. Check it before ordering.';
         return;
       }
       notice.textContent = 'Sending your order…';
@@ -302,7 +302,7 @@ function init(baseCatalogue, retail) {
       try { sessionStorage.removeItem(pendingKey); } catch {}
     } catch (failure) {
       if (failure.status === 409) await refreshLiveCatalogue().catch(() => {});
-      notice.textContent = failure.status ? failure.message : 'The order could not be confirmed. Retry with the same order details.';
+      notice.textContent = failure.status ? failure.message : 'Order unconfirmed. Retry with the same details.';
     } finally {
       busy = false;
       renderOrder();
@@ -343,8 +343,8 @@ function init(baseCatalogue, retail) {
     const shipping = deliveryChoice.checked;
     byId('delivery-info').hidden = !shipping;
     byId('order-note').textContent = shipping
-      ? 'The branch confirms stock, rider timing and payment before dispatch.'
-      : 'Pickup target: 30 minutes after the branch confirms your request. Ask about payment at pickup.';
+      ? 'We confirm stock, timing and payment before dispatch.'
+      : 'Pickup target is 30 minutes after confirmation. Ask about payment.';
     const quote = quoteDelivery(zones, area.value, order.subtotal);
     const deliveryFee = shipping ? quote.fee : 0;
     byId('delivery-status').textContent = !shipping || !area.value ? '' : deliveryFee === null
@@ -378,8 +378,8 @@ function init(baseCatalogue, retail) {
     syncBilling(shipping && online);
     if (!busy) placeOrder.textContent = paymentChoice.value === 'at-fulfillment' ? 'Place order' : 'Place order for confirmation';
     if (online) byId('order-note').textContent = mixed
-      ? 'Place online orders and WhatsApp requests as separate baskets.'
-      : 'The branch confirms stock before you pay. Save your tracking link after placing the order.';
+      ? 'Use separate baskets for online and WhatsApp orders.'
+      : 'We confirm stock before payment. Save your tracking link.';
   }
 
   function updateDeliveryOptions() {
@@ -398,7 +398,7 @@ function init(baseCatalogue, retail) {
       : 'Branch pickup available for eligible items.';
     summary.textContent = managed && !managed.open ? 'Online ordering is paused at this branch. ' + managed.hours
       : availabilityUnavailable && !managed
-      ? 'Stock and prices are temporarily unavailable. Call the branch to confirm.'
+      ? 'Call the branch for stock and prices.'
       : [info, managed?.hours, settings.serviceNote].filter(Boolean).join(' ');
     summary.hidden = false;
     const rates = byId('delivery-preview');
@@ -431,7 +431,7 @@ function init(baseCatalogue, retail) {
     cancel.type='button';save.type='submit';cancel.style.cssText='padding:12px;background:white;color:inherit;border:0;margin-right:12px';
     cancel.onclick=()=>modal.close();label.append(field);
     const help=node('a','Ask the pharmacy about varieties');help.href='tel:+233502113175';
-    form.append(node('h2',item.name),label,node('p','The branch confirms your exact variety before fulfilment. One variety per product per order.'),help,node('hr'),cancel,save);
+    form.append(node('h2',item.name),label,node('p','One variety per item. The branch confirms availability.'),help,node('hr'),cancel,save);
     form.onsubmit=e=>{
       e.preventDefault();const value=field.value.trim();
       if(!validChoice(item.id,value)){field.setCustomValidity('Enter the variety name using letters and numbers.');field.reportValidity();return}
@@ -901,7 +901,7 @@ function init(baseCatalogue, retail) {
       else detailsDialog.close();
     }
     if (basketDialog.open && previousQuote !== orderQuote()) {
-      const message = 'Your basket reflects the latest prices and availability.';
+      const message = 'Prices and stock updated.';
       byId('bag-status').textContent = message;
       if (!busy) byId('order-feedback').textContent = message;
     }
