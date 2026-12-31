@@ -126,8 +126,8 @@ export function connectRetailTracking() {
     if (order.billingAddress || delivery) body.append(node('p', 'Billing · ' + (order.billingAddress || 'Same as delivery')));
     body.append(node('h4', 'Purchased items'), items, totals, node('p', method + ' · ' + paymentStatus));
     if (order.refunded) body.append(node('p', 'Refund recorded · ' + money(order.refunded)));
-    if (order.phase === 'received') body.append(node('p', 'Save your tracking link. The branch will confirm stock and timing before fulfillment.'));
-    if (order.phase === 'ready' && !order.delivery) body.append(node('p', 'Bring your order number when you collect your items.'));
+    if (order.phase === 'received') body.append(node('p', 'Save your tracking link. We’ll confirm stock and timing.'));
+    if (order.phase === 'ready' && !order.delivery) body.append(node('p', 'Bring your order number for pickup.'));
     if (order.canPay) {
       body.append(action('Pay with mobile money', () => refresh('pay')), action('Check payment status', () => refresh('verify')));
     }
@@ -176,9 +176,9 @@ export function connectRetailTracking() {
         if (order.phase !== lastOrder?.phase) notify(order);
         lastOrder = order;
         if (!quiet || order.paid) message.textContent = '';
-        if (actionName === 'transfer') message.textContent = 'Reference sent. The branch will verify the transfer.';
+        if (actionName === 'transfer') message.textContent = 'Reference sent. We’ll verify payment.';
         if (actionName === 'verify' && order.canPay && !order.paid)
-          message.textContent = 'Payment has not been confirmed. If your wallet was debited, check the payment status before paying again.';
+          message.textContent = 'Payment unconfirmed. If charged, check status before paying again.';
       }
     } catch (failure) {
       if (key === activeKey && actionName === 'verify' && !lastOrder) {
