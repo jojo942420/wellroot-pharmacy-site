@@ -77,7 +77,7 @@ if (host) {
       messages.scrollTop = messages.scrollHeight;
       status.textContent = '';
     } catch {
-      if (!request.signal.aborted) status.textContent = 'Chat is unavailable. Call 050 211 3175 or try again.';
+      if (!request.signal.aborted) status.textContent = 'Chat unavailable. Call 050 211 3175.';
     } finally {
       if (activeRequest === request) {
         activeRequest = null;
