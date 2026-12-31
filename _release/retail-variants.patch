@@ -1,0 +1,42 @@
+--- a/backend/retail.ts
++++ b/backend/retail.ts
+@@ -51,3 +51,16 @@
+ }
+-function text(value: unknown, max: number) {
++const choices = new Map<string, string[]>([
++  ['facial-serums', []],
++  ['collagen-gummies', ['Vitamin C','French vanilla']],
++  ['body-lotions', ['Niacinamide','Rice pulp']],
++  ['loris-parfum-reed-diffusers', ['Strawberry Garden','Peach','Oud','Lavender & Musk','Ocean Breeze','Cherry & Caramel']]
++]);
++function validChoice(id: string, value: unknown) {
++  const options = choices.get(id);
++  if (!options) return !value;
++  return typeof value==='string' && (options.length ? options.includes(value) :
++    /^[\p{L}\p{N}][\p{L}\p{N} .%&+()'-]{1,47}$/u.test(value) && /\p{L}/u.test(value));
++}
++
++function text(value: unknown, max: number) {
+   return typeof value === 'string' && value.trim().length <= max ? value.trim() : '';
+@@ -160,3 +173,3 @@
+       // Refresh expiring product photo URLs periodically even when the catalogue stays unchanged.
+-      const marker = [revision, Number(methods.mobileMoney), Number(methods.directTransfer), Math.floor(Date.now() / 300000)].join('-');
++      const marker = ['variants-v1',revision, Number(methods.mobileMoney), Number(methods.directTransfer), Math.floor(Date.now() / 300000)].join('-');
+       if (ctx.query?.revision === marker) return json({ unchanged: true, revision: marker });
+@@ -163,3 +176,3 @@
+       const { items: catalogue, branches, hidden } = await source.publicCatalogue();
+-      return json({ catalogue, items: catalogue.filter(item => item.online), hidden, branches, methods, revision: marker });
++      return json({ supportsVariants:true, catalogue, items: catalogue.filter(item => item.online), hidden, branches, methods, revision: marker });
+     })],
+@@ -189,3 +202,3 @@
+       if (!Array.isArray(raw.lines) || !raw.lines.length || raw.lines.length > 12) return error('Choose up to 12 different products.', 400);
+-      const input = raw.lines.map(object).map(row => ({ id: text(row.id, 90), quantity: row.quantity, unitPrice: row.unitPrice }));
++      const input = raw.lines.map(object).map(row => ({ id: text(row.id, 90), variant: typeof row.variant === "string" ? row.variant.trim() : "", quantity: row.quantity, unitPrice: row.unitPrice }));
+       if (new Set(input.map(line => line.id)).size !== input.length ||
+@@ -207,3 +220,5 @@
+           return error('Availability changed. Refresh the store and review your basket.', 409);
+-        lines.push({ id: product.id, name: product.name, quantity, price: row.price });
++        const variant = input[i].variant;
++        if (!validChoice(product.id, variant)) return error('Choose a valid variety for this product.', 400);
++        lines.push({ id: product.id, name: variant ? product.name + ' — ' + variant : product.name, quantity, price: row.price });
+       }
