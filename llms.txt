@@ -1,0 +1,14 @@
+# DEK450 Pharmacy
+
+> Pharmacy branches in Klagon and Tamale, Ghana. Check branch availability before ordering.
+
+## Public pages
+
+- [Dek450 Pharmacy Store | Klagon & Tamale](https://dek450pharm.com/): Shop skincare, vitamins, wellness and everyday care at Dek450 Pharmacy. Check availability and pickup options at the Klagon or Tamale branch.
+- [Product Catalogue | Dek450 Pharmacy Limited](https://dek450pharm.com/products/index.html): Browse products from Dek450 Pharmacy Limited and find details, availability enquiries and contact information.
+- [Shop, Pickup & Delivery | Dek450 Pharmacy](https://dek450pharm.com/shop/): Check product availability at Dek450 Pharmacy in Klagon or Tamale. Request branch pickup or delivery for eligible shop items.
+- [Find a Dek450 Pharmacy in Klagon or Tamale](https://dek450pharm.com/pharmacy-locations.html): Find Dek450 Pharmacy in Klagon, Tema, or Tamale. Get directions or call to check product availability, opening hours and prescription requirements.
+
+## Sitemap
+
+- [Public URLs](https://dek450pharm.com/sitemap.xml)
